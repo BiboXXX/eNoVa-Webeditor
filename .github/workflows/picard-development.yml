@@ -1,0 +1,62 @@
+name: Picard development access
+on:
+  push:
+    paths: ['infra/picard/**', '.github/workflows/picard-development.yml']
+  pull_request:
+    paths: ['infra/picard/**', '.github/workflows/picard-development.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r infra/picard/requirements-test.txt
+      - run: python -m unittest discover -s infra/picard/tests -v
+        env:
+          REQUIRE_MCP: '1'
+      - run: bash -n infra/picard/prepare.sh
+      - name: Build and verify container isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage=$(mktemp -d)
+          mkdir -p "$stage/control" "$stage/workspace" "$stage/jobs" "$stage/secrets"
+          cp -a infra/picard/. "$stage/control/"
+          touch "$stage/secrets/tunnel.env"
+          sudo chown -R 10000:10000 "$stage/workspace" "$stage/jobs"
+          docker compose -f "$stage/control/compose.yaml" config --quiet
+          docker compose -f "$stage/control/compose.yaml" up -d --build --wait workspace egress
+          docker compose -f "$stage/control/compose.yaml" exec -T workspace python - <<'PY'
+          from pathlib import Path
+          import socket
+          import urllib.request
+          assert not Path('/var/run/docker.sock').exists()
+          assert not Path('/run/docker.sock').exists()
+          Path('/workspace/probe').write_text('ok')
+          try:
+              Path('/opt/forbidden').write_text('must fail')
+          except OSError:
+              pass
+          else:
+              raise AssertionError('system directory writable')
+          try:
+              socket.create_connection(('1.1.1.1', 443), timeout=3).close()
+          except OSError:
+              pass
+          else:
+              raise AssertionError('direct internet bypasses proxy')
+          assert urllib.request.urlopen('http://127.0.0.1:8012/healthz', timeout=3).status == 200
+          try:
+              urllib.request.urlopen('https://example.com', timeout=5)
+          except OSError:
+              pass
+          else:
+              raise AssertionError('unapproved internet domain accessible')
+          assert urllib.request.urlopen('https://pypi.org/simple/mcp/', timeout=20).status == 200
+          PY
+          docker compose -f "$stage/control/compose.yaml" down

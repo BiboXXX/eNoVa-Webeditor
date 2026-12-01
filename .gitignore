@@ -32,3 +32,15 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Web deployment and local development ###
+.env
+.env.*
+!.env.example
+/.home/
+/.venv/
+/artifacts/
+/secrets/
+__pycache__/
+.pytest_cache/
+

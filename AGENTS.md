@@ -1,0 +1,31 @@
+# eNoVa-Webeditor
+
+## Einstieg
+
+Zuerst `README.md`, `web/README.md` und `web/ARCHITECTURE.md` lesen. Bei Arbeiten
+an Picard zusätzlich `infra/picard/README.md` und den aktuellen Betriebsnachweis
+lesen. Bestehende Quellen und tatsächlich bereitgestellte Version getrennt prüfen.
+
+## Projektgrenzen
+
+- Ursprungsprojekt: `it-at-m/eNoVa-Editor`. Dessen Java-Bestand, XML-Fachregeln,
+  Codelisten und Beispiele bleiben für nachvollziehbare Übernahmen erhalten.
+- Die Webanwendung liegt unter `web/`, verwendet Python und SaxonC-HE und braucht
+  keine Java-Laufzeit. Fachregeln aus der XSLT nicht stillschweigend neu erfinden.
+- Das Compose im Repositoryroot startet die Webanwendung. Das getrennte Compose
+  unter `infra/picard` dient ausschließlich dem optionalen KI-Entwicklungszugang.
+- Keine echten Dokumente, Kontaktdaten, Passwörter oder Livebackups veröffentlichen.
+  Hochgeladene Dokumente werden nicht dauerhaft serverseitig gespeichert.
+- Export ist unsigniert. Keine Referenz auf eine nicht vorhandene PKCS#7-Datei
+  erzeugen und keine XSD-/Fachabnahme allein aufgrund von Parser-/Regressionstests behaupten.
+
+## Prüfung und Veröffentlichung
+
+Python-/API-Verträge, Browserablauf und gebauten Container prüfen. Upstream-
+Übernahmen müssen ohne Konflikte und mit erfolgreichen Tests erfolgen; Fehler
+nicht durch schwächere Tests beheben. Kein Force-Push, keine pauschalen Resets.
+Images eindeutig nach Commit versionieren; `latest` erst nach erfolgreicher
+Pipeline veröffentlichen. Build ist kein Live-Deployment. Vor Liveänderungen
+betroffene Konfigurationen und tatsächliche Rücknahmebasis privat sichern,
+unmittelbar vor Schreiben erneut auf Änderungen prüfen, anschließend Livewirkung
+und installierte Version prüfen. Offene Schritte ausdrücklich dokumentieren.

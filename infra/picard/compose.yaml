@@ -1,0 +1,106 @@
+name: enova-development
+services:
+  workspace:
+    image: local/enova-project-mcp:0.1.0
+    build: .
+    restart: unless-stopped
+    init: true
+    user: "10000:10000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 4g
+    memswap_limit: 4g
+    cpus: 2
+    volumes:
+      - type: bind
+        source: ../workspace
+        target: /workspace
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../jobs
+        target: /jobs
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,uid=10000,gid=10000,mode=1777
+    environment:
+      HTTPS_PROXY: http://egress:3128
+      HTTP_PROXY: http://egress:3128
+      NO_PROXY: localhost,127.0.0.1,workspace
+      PIP_REQUIRE_VIRTUALENV: "true"
+    networks: [project]
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "1"
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8012/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  egress:
+    image: local/enova-project-mcp:0.1.0
+    command: [python, /opt/project-mcp/egress.py]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.5
+    environment:
+      ALLOWED_DOMAINS: github.com,.githubusercontent.com,pypi.org,files.pythonhosted.org
+    networks: [project, internet]
+    sysctls:
+      net.ipv4.ip_forward: "0"
+      net.ipv6.conf.all.forwarding: "0"
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  tunnel:
+    image: ghcr.io/openai/tunnel-client:v0.0.19
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 256m
+    cpus: 0.5
+    env_file: ../secrets/tunnel.env
+    environment:
+      MCP_SERVER_URL: http://workspace:8012/mcp
+      HEALTH_LISTEN_ADDR: 127.0.0.1:18080
+      LOG_LEVEL: info
+      LOG_FORMAT: json
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=32m
+    depends_on:
+      workspace:
+        condition: service_healthy
+    networks: [project, internet]
+    sysctls:
+      net.ipv4.ip_forward: "0"
+      net.ipv6.conf.all.forwarding: "0"
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  project:
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  internet: {}

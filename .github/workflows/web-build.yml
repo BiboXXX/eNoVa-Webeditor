@@ -1,0 +1,90 @@
+name: Web application
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'compose.yaml', '.dockerignore', 'Input.htm', 'Output.htm', 'answer-transform.xsl', 'schriftgutobjekte.xml', 'decision-config.xml', 'codelists.properties', 'codelists/**', 'demo-output/**', '.github/workflows/web-build.yml']
+  pull_request:
+    paths: ['web/**', 'compose.yaml', '.dockerignore', 'Input.htm', 'Output.htm', 'answer-transform.xsl', 'schriftgutobjekte.xml', 'decision-config.xml', 'codelists.properties', 'codelists/**', 'demo-output/**', '.github/workflows/web-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: web-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PYTHONPATH: web
+      ENOVA_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python -m pip install -r web/requirements-test.txt
+      - name: Test XML and API contracts
+        run: python -m pytest web/tests -q
+      - name: Check browser code and Compose
+        run: |
+          node --check web/enova_web/static/app.js
+          docker compose config --quiet
+      - name: Browser workflow and responsive layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install playwright==1.60.0
+          python -m playwright install --with-deps chromium
+          python -m uvicorn enova_web.app:app --host 127.0.0.1 --port 8080 --no-access-log > /tmp/enova-ci.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$web_pid" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import time, urllib.request
+          for attempt in range(50):
+              try:
+                  urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=1)
+                  break
+              except OSError:
+                  time.sleep(0.1)
+          else:
+              raise SystemExit('Web server did not start')
+          PY
+          python web/browser_test.py
+      - name: Build tested application image
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream_commit=$(python -c 'import json; print(json.load(open("web/upstream.json"))["commit"])')
+          docker build -f web/Dockerfile --build-arg SOURCE_COMMIT="$GITHUB_SHA" --build-arg UPSTREAM_COMMIT="$upstream_commit" -t enova-webeditor:tested .
+      - name: Verify the actual container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name enova-web-ci --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=700 -e ENOVA_PASSWORD=ci-only-password -p 127.0.0.1:8080:8080 enova-webeditor:tested
+          trap 'docker logs enova-web-ci; docker rm -f enova-web-ci' EXIT
+          python web/container_test.py
+      - name: Publish successful main build to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag enova-webeditor:tested "ghcr.io/biboxxx/enova-webeditor:$GITHUB_SHA"
+          docker tag enova-webeditor:tested ghcr.io/biboxxx/enova-webeditor:latest
+          docker push "ghcr.io/biboxxx/enova-webeditor:$GITHUB_SHA"
+          docker push ghcr.io/biboxxx/enova-webeditor:latest
+          printf 'Image: `ghcr.io/biboxxx/enova-webeditor:%s`\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: enova-browser-previews
+          path: artifacts/*.png
+          if-no-files-found: ignore

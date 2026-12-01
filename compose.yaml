@@ -1,0 +1,38 @@
+name: enova-webeditor
+services:
+  web:
+    image: ghcr.io/biboxxx/enova-webeditor:${ENOVA_IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-development}
+        UPSTREAM_COMMIT: ${UPSTREAM_COMMIT:-unknown}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 2
+    environment:
+      ENOVA_USERNAME: ${ENOVA_USERNAME:-admin}
+      ENOVA_PASSWORD: ${ENOVA_PASSWORD:?ENOVA_PASSWORD in .env setzen}
+    ports:
+      - "${ENOVA_BIND_ADDRESS:-127.0.0.1}:${ENOVA_PORT:-8086}:8080"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=700
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
