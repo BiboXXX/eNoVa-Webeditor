@@ -32,3 +32,13 @@ Pipeline veröffentlichen. Build ist kein Live-Deployment. Vor Liveänderungen
 betroffene Konfigurationen und tatsächliche Rücknahmebasis privat sichern,
 unmittelbar vor Schreiben erneut auf Änderungen prüfen, anschließend Livewirkung
 und installierte Version prüfen. Offene Schritte ausdrücklich dokumentieren.
+
+## Picard-Integration
+
+Ziel ist `/opt/docker/enova`. Der Entwicklungszugang darf nur `workspace` und
+`jobs` schreiben. Root-eigene Steuerdateien, App-Konfiguration, Bare-Git-Spiegel
+und Sicherungen bleiben außerhalb seiner Mounts. Der optionale Update-Timer
+synchronisiert GitHub und genau den Webdienst mit geprüftem Image; er führt
+keinen Code und keine Compose-Dateien aus dem schreibbaren Checkout als root aus.
+Änderungen an installierten Steuerdateien benötigen eine gezielte Aktualisierung;
+GitHub-Sync ersetzt sie nicht automatisch.

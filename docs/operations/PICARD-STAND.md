@@ -76,23 +76,31 @@ interne CA-System wurden nicht verändert.
 
 ## Erster Start auf Picard
 
-Vorgesehenes Ziel `/opt/docker/enova-webeditor` mit getrennten Bereichen
+Vorgesehenes Ziel `/opt/docker/enova` mit getrennten Bereichen
 `workspace`, `control`, `secrets`, `jobs` und `app`. Das Vorbereitungsskript
 überschreibt kein vorhandenes Ziel. Anleitung:
 [infra/picard/README.md](../../infra/picard/README.md).
 
 Das Compose **der Webanwendung liegt im Repositoryroot**; bei dieser Vorbereitung
-wird es zusätzlich root-eigen nach `/opt/docker/enova-webeditor/app/compose.yaml`
+wird es zusätzlich root-eigen nach `/opt/docker/enova/app/compose.yaml`
 kopiert. Das Compose in `control` startet nur den optionalen Entwicklungszugang.
 Die Webanwendung benötigt keinen laufenden MCP-Tunnel.
 
 Vor dem Start `app/.env` ausschließlich lokal bearbeiten: eigenes
-`ENOVA_PASSWORD`, gewünschter Benutzer und fester `ENOVA_IMAGE_TAG` aus dem
-geprüften Commit. Danach in `app` `docker compose pull web` und
-`docker compose up -d --wait --no-build web` ausführen. Standardbindung ist
-Host-Loopback auf Port 8086; für Browserzugriff im Netz HTTPS-Reverseproxy bzw.
-passende Einbindung konfigurieren. Private GHCR-Sichtbarkeit kann eine
-Registryanmeldung mit Leserechten erfordern.
+`ENOVA_PASSWORD`, gewünschter Benutzer, `ENOVA_IMAGE_TAG=latest` für den
+automatischen Abgleich. Der neue root-eigene `control/deploy.py update`
+synchronisiert den Bare-Spiegel `github.git`, lädt das erfolgreiche Image und
+fixiert dessen tatsächliche Image-ID in einer geschützten Compose-Override-Datei.
+Der Entwicklungscheckout wird nicht überschrieben. Nach erfolgreichem Erststart
+kann `control/enable-updates.sh` den Fünf-Minuten-Timer installieren und aktivieren.
+Standardbindung bleibt Host-Loopback auf Port 8086. Private GHCR-Sichtbarkeit kann
+eine Registryanmeldung mit Leserechten erfordern.
+
+Der Hostabgleich ist noch nicht auf Picard installiert oder geprüft.
+Die neue Integration wird in der Infrastrukturpipeline mit isolierten
+Docker-Testcontainern geprüft: Erstinstallation, unveränderter Stand, Upgrade,
+Rücknahme, Healthfehler, Wiederholungssperre, Drift und fremde Images.
+Der tatsächliche CI-Nachweis wird nach Abschluss ergänzt.
 
 ## Automatische Upstream-Übernahme
 
@@ -100,7 +108,8 @@ Der Workflow `Sync compatible upstream changes` ist täglich und manuell
 auslösbar eingerichtet. Er prüft Upstream in einem Kandidatenbranch und
 übernimmt nur ohne Konflikte und nach erfolgreichen Python-/Java-/Containertests.
 Anschließend wird die vollständige Webpipeline ausdrücklich gestartet. Kein
-Force-Push und keine automatische Installation auf Picard.
+Force-Push. Auf Picard ist bislang kein automatischer Imageabgleich aktiviert;
+der jetzt vorbereitete gesonderte Timer würde diesen nach lokaler Aktivierung übernehmen.
 
 Ein zukünftiger Zeitplanlauf und eine tatsächliche neue Upstream-Übernahme wurden
 noch nicht beobachtet. Neue ausschließlich in Java implementierte Funktionen

@@ -71,8 +71,8 @@ Nach erfolgreichem Push löst der Sync die Webpipeline ausdrücklich per
 workflow_dispatch aus, weil mit GITHUB_TOKEN erzeugte Pushes nicht zuverlässig
 eine weitere Push-Pipeline starten. Die vollständige Webpipeline prüft zusätzlich
 den Browserablauf und veröffentlicht nur erfolgreiche main-Builds in GHCR mit
-festem Commit-Tag und als `latest`. Der Upstream-Sync ist kein automatischer
-Produktiv-Rollout. Er benötigt aktivierte Actions und Schreibrechte des
+festem Commit-Tag und als `latest`. Der Upstream-Sync selbst führt keinen Produktiv-Rollout aus. Ein gesondert
+auf Picard aktivierter Update-Timer kann erfolgreiche Images übernehmen. Er benötigt aktivierte Actions und Schreibrechte des
 Workflowtokens im Fork. Bei abgeschalteten Zeitplänen gibt es keinen Sync.
 
 ## Docker und Rücknahme
@@ -88,3 +88,25 @@ betroffene Konfiguration privat sichern. Feste Image-Tags für nachvollziehbare
 Rollouts und Rücknahme verwenden. Frühere Images nicht pauschal löschen. Ein
 Imagewechsel macht heruntergeladene oder bereits weitergegebene XML-Dateien
 nicht rückgängig.
+
+## Geschützter Picard-Abgleich
+
+`infra/picard/deploy.py` ist ein einmalig aus festem Commit root-eigen installiertes
+Werkzeug für genau den eNoVa-Webdienst. Ein Bare-Spiegel hält GitHub-main aktuell,
+ohne den veränderbaren Entwicklungscheckout zurückzusetzen. Der Timer lädt nur
+Images aus dem festgelegten GHCR-Repository. Image-Quelllabel, vollständige Revision
+und Zugehörigkeit zu GitHub-main werden geprüft; automatische Quellrücksprünge
+werden abgewiesen. Das setzt den bestehenden vertrauenswürdigen GHCR-Buildweg
+voraus und ist keine unabhängige kryptografische Build-Attestierung.
+
+Die root-eigene Basis-Compose und `.env` werden nicht aus GitHub ersetzt. Das
+Werkzeug fixiert die tatsächliche lokale Image-ID durch ein erhaltenes Image-Tag
+und eine separat verwaltete `app/compose.override.yaml`. Vor dem Wechsel sichert
+es Konfiguration und vollständige Container-Metadaten privat unter `state/`,
+prüft erneut auf Drift und wartet auf Docker-Health. Bei Fehlern wird ein zuvor
+gesunder Vorgänger reaktiviert und geprüft; dasselbe fehlgeschlagene Image wird
+nicht periodisch erneut installiert. Ohne gesunden Vorgänger gibt es keine
+versprochene Laufzeitrücknahme. Manuelle Konfigurations-/Containerdrift kann eine
+Rücknahme blockieren. Quellcheckout, Dokumentexporte und Browserkontakte werden
+durch ein Image-Rollback nicht verändert. Host-Docker bleibt ausschließlich
+beim lokalen Hostdienst, nicht beim Entwicklungscontainer.

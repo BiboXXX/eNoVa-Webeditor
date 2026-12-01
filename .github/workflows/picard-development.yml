@@ -19,7 +19,9 @@ jobs:
       - run: python -m unittest discover -s infra/picard/tests -v
         env:
           REQUIRE_MCP: '1'
-      - run: bash -n infra/picard/prepare.sh
+      - run: bash -n infra/picard/prepare.sh infra/picard/enable-updates.sh
+      - name: Verify real image updates and rollback
+        run: sudo env ENOVA_DEPLOY_DOCKER_TESTS=1 python3 infra/picard/tests/test_deploy_docker.py
       - name: Build and verify container isolation
         shell: bash
         run: |

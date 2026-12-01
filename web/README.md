@@ -75,10 +75,10 @@ Prüfungen stoppen die Übernahme. Im Fork müssen GitHub Actions aktiviert sein
 unter Actions permissions Schreibrechte für die benötigten Workflows zulassen.
 Beide Workflows können zusätzlich über **Run workflow** gestartet werden.
 
-Neue Images werden nicht automatisch auf Picard installiert. Der fertige
-Imagebuild erspart Quellsynchronisierung und Build auf dem Produktivserver.
-Automatisches Ausrollen lässt sich separat gezielt für dieses Compose-Projekt
-einrichten; ein allgemeiner Host-Docker-Zugang ist dafür nicht Teil dieser App.
+Ohne zusätzlich aktivierten Picard-Timer werden neue Images nicht automatisch
+installiert. Die vorbereitete Integration unter `infra/picard` bietet den
+gezielten Imageabgleich dieses Compose-Projekts. Der Entwicklungscontainer
+erhält dabei keinen Host-Docker-Zugang.
 
 ## Entwicklung und Tests
 
@@ -100,6 +100,14 @@ Screenshots werden im jeweiligen Workflow als Artefakt abgelegt.
 
 ## Optionaler dauerhafter KI-Zugang auf Picard
 
-Die separate Einrichtung unter `/opt/docker/enova-webeditor` und deren eigener
+Die separate Einrichtung unter `/opt/docker/enova` und deren eigener
 Tunnel sind in [infra/picard/README.md](../infra/picard/README.md) beschrieben.
 Sie sind von der Compose-Anwendung und vom bestehenden Transkorder-Zugang getrennt.
+
+## Picard mit automatischem Imageabgleich
+
+Für `/opt/docker/enova` steht eine getrennte Einrichtung mit geschützter
+Anwendungskonfiguration, GitHub-Spiegel und optionalem Fünf-Minuten-Timer bereit.
+Die konkrete Installation steht in [infra/picard/README.md](../infra/picard/README.md).
+Der Timer wird erst nach erfolgreichem Erststart ausdrücklich aktiviert; die
+Webanwendung und Updates benötigen danach keinen laufenden Desktop oder MCP-Tunnel.
