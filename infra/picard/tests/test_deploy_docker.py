@@ -41,6 +41,7 @@ class DockerDeploymentTests(unittest.TestCase):
         command('git', '-C', str(cls.repo), 'config', 'user.name', 'CI')
         cls.revisions = []
         cls.images = []
+        command('docker', 'pull', 'alpine:3.21')
         for number in range(3):
             (cls.repo / 'version').write_text(str(number))
             command('git', '-C', str(cls.repo), 'add', 'version')
@@ -68,7 +69,7 @@ class DockerDeploymentTests(unittest.TestCase):
             (self.base / name).mkdir(mode=0o700)
         command('git', 'clone', '--bare', str(self.repo), str(self.base / 'github.git'))
         config = {'name': 'enova-ci-' + uuid.uuid4().hex[:12], 'services': {'web': {
-            'image': MODULE.REPOSITORY + ':latest', 'read_only': True, 'cap_drop': ['ALL'],
+            'image': MODULE.REPOSITORY + ':latest', 'init': True, 'read_only': True, 'cap_drop': ['ALL'],
             'security_opt': ['no-new-privileges:true'],
             'healthcheck': {'test': ['CMD', 'test', '-e', '/ok'], 'interval': '1s', 'timeout': '1s', 'retries': 1},
         }}}
