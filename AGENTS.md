@@ -10,6 +10,9 @@ lesen. Bestehende Quellen und tatsächlich bereitgestellte Version getrennt prü
 
 - Ursprungsprojekt: `it-at-m/eNoVa-Editor`. Dessen Java-Bestand, XML-Fachregeln,
   Codelisten und Beispiele bleiben für nachvollziehbare Übernahmen erhalten.
+- Automatischer Upstream-Sync übernimmt Quelländerungen und baut nach Tests neu.
+  Neue ausschließlich in Java implementierte Funktionen werden dadurch nicht
+  automatisch nach Python übersetzt; solche Änderungen separat fachlich portieren.
 - Die Webanwendung liegt unter `web/`, verwendet Python und SaxonC-HE und braucht
   keine Java-Laufzeit. Fachregeln aus der XSLT nicht stillschweigend neu erfinden.
 - Das Compose im Repositoryroot startet die Webanwendung. Das getrennte Compose
