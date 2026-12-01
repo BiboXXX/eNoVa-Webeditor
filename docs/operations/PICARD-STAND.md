@@ -7,16 +7,18 @@ veröffentlicht. Auf Picard noch nicht installiert.**
 
 - Ausgangspunkt des Forks: `1c4b52d6b6bf71359372687e356af608fb4b4a35` aus
   `it-at-m/eNoVa-Editor`.
-- Geprüfter Web-/Installationsquellstand:
-  `6f446b327419063dcb16fea7c27882195b402ac3`.
+- Geprüfter Webquellstand:
+  `9530f38066c839f48d42032e633da059ebc9ede4`.
+- Geprüfte Installation/Hostintegration:
+  `64707bf69d76902c810999e013bd081c69116791`.
 - Veröffentlichtes Image:
-  `ghcr.io/biboxxx/enova-webeditor:6f446b327419063dcb16fea7c27882195b402ac3`.
+  `ghcr.io/biboxxx/enova-webeditor:9530f38066c839f48d42032e633da059ebc9ede4`.
 - Registry-Digest:
-  `sha256:03831a83fda0d9b14e5840592a814b0c1dca24bdfb8d6b9155262e13e0c469c3`.
+  `sha256:9696f50d720458da73e36d5464e9f254492f8ac1f421db5cedf34a901cb7348f`.
 - `latest` zeigt zum Prüfzeitpunkt auf denselben Digest. Es ist kein fester
   Produktivversionsnachweis für spätere Installationen.
-- [Erfolgreiche Webpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46668085564).
-- [Erfolgreiche Infrastrukturpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46667057337).
+- [Erfolgreiche Webpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46674888731).
+- [Erfolgreiche Infrastrukturpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46675654151).
 
 Die Java-Quellen, vorhandenen Vorlagen und Fachregeln wurden erhalten. Die
 Webanwendung verwendet Python, FastAPI und SaxonC-HE, ohne Java im Laufzeitimage.
@@ -46,6 +48,12 @@ sein als der feste Image-/Installationscommit.
 - **14 Infrastrukturtests bestanden**, zusätzlich Entwicklungscontainer gebaut
   und dessen Datei-/Netzwerkgrenzen in GitHub CI geprüft. Lokal waren davon elf
   Tests ausführbar; die drei SDK-Tests wurden erst in CI ausgeführt.
+- **Sechs echte Docker-Deploymenttests bestanden:** Erststart, unveränderter
+  Stand, Upgrade und manuelle Rücknahme; private Sicherung mit erhaltenem
+  Passwort; automatische Rücknahme nach Healthfehler und Wiederholungssperre;
+  Verweigerung bei manueller Konfigurationsdrift, Quellrücksprung, fehlendem
+  Quelllabel, Symlink oder fremden Schreibrechten. Tests verwenden synthetische
+  Images und isolierte CI-Compose-Projekte, keinen produktiven Host.
 
 Keine Installation auf Picard, keine echte Benutzernachricht, keine beBPo-
 Versendung, elektronische Signatur oder XSD-/Fachabnahme durchgeführt. Keine
@@ -77,7 +85,7 @@ interne CA-System wurden nicht verändert.
 ## Erster Start auf Picard
 
 Vorgesehenes Ziel `/opt/docker/enova` mit getrennten Bereichen
-`workspace`, `control`, `secrets`, `jobs` und `app`. Das Vorbereitungsskript
+`workspace`, `control`, `secrets`, `jobs`, `app`, `github.git` und `state`. Das Vorbereitungsskript
 überschreibt kein vorhandenes Ziel. Anleitung:
 [infra/picard/README.md](../../infra/picard/README.md).
 
@@ -96,11 +104,11 @@ kann `control/enable-updates.sh` den Fünf-Minuten-Timer installieren und aktivi
 Standardbindung bleibt Host-Loopback auf Port 8086. Private GHCR-Sichtbarkeit kann
 eine Registryanmeldung mit Leserechten erfordern.
 
-Der Hostabgleich ist noch nicht auf Picard installiert oder geprüft.
-Die neue Integration wird in der Infrastrukturpipeline mit isolierten
-Docker-Testcontainern geprüft: Erstinstallation, unveränderter Stand, Upgrade,
-Rücknahme, Healthfehler, Wiederholungssperre, Drift und fremde Images.
-Der tatsächliche CI-Nachweis wird nach Abschluss ergänzt.
+Der Hostabgleich wurde in der oben verlinkten Infrastrukturpipeline mit echten,
+isolierten Docker-Testcontainern geprüft. Er ist noch nicht auf Picard installiert
+oder live geprüft. Ein CI-Rollbacktest ist kein Nachweis einer Rücknahme auf Picard.
+Der aktivierte Timer synchronisiert den Bare-Spiegel und übernimmt das geprüfte
+Image, ersetzt aber keine installierten Steuerdateien aus GitHub.
 
 ## Automatische Upstream-Übernahme
 
@@ -119,7 +127,10 @@ weitergehende Funktionsänderungen benötigen eine gezielte Portierung.
 
 ## Rücknahmebasis und offene Abnahme
 
-Noch kein produktiver Vorgängerstand auf Picard. Der ursprüngliche Forkcommit
+Noch kein produktiver Vorgängerstand auf Picard. Die neue Integration hält bei
+späteren Wechseln private Konfigurations-/Containerbackups und lokale Tags der
+tatsächlichen Images für die Rücknahme vor; diese Basis entsteht erst bei
+erfolgter Installation und Updates auf Picard. Der ursprüngliche Forkcommit
 bleibt in Git erhalten; es wird kein vorhandenes altes Webimage behauptet.
 Eine Erstinstallation kann durch Stoppen ausschließlich des neuen Compose-
 Projekts zurückgenommen werden. Arbeitsordner, Zugangsdaten und Kontaktdaten im
