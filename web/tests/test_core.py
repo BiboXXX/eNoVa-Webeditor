@@ -34,7 +34,7 @@ def test_inspect_incoming_and_notary_references():
 
 def test_one_request_list_after_removing_two():
     root = core.document(doc())
-    requests = root.xpath('//tns:ersuchenSachentscheidung', namespaces=core.NS)
+    requests = root.xpath('tns:fachdaten/tns:auswahl_GegenstandDerNachricht/tns:ersuchenSachentscheidung', namespaces=core.NS)
     for node in requests[1:]:
         node.getparent().remove(node)
     assert core.render('Input.htm', root).count('<li>') == 1

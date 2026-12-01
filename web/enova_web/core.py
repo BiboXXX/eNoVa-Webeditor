@@ -175,7 +175,7 @@ def render(template, root):
 def inspect(payload):
     root = document(payload)
     lists = catalogs()
-    codes = root.xpath('tns:fachdaten/tns:auswahl_GegenstandDerNachricht/tns:ersuchenSachentscheidung/code/text()', namespaces=NS)
+    codes = root.xpath('tns:fachdaten/tns:auswahl_GegenstandDerNachricht/tns:ersuchenSachentscheidung/tns:ersuchenSachentscheidung/code/text()', namespaces=NS)
     return {'preview': render('Input.htm', root), 'requests': [
         {'code': code, 'label': lists['ersuchenSachentscheidung'].get(code, code)} for code in codes],
         'property_count': len(parcels(root)), 'version': root.get('version', ''),

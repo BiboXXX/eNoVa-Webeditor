@@ -12,7 +12,8 @@ from test_core import answer, doc
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setenv('ENOVA_PASSWORD', 'ci-only-password')
-    return TestClient(app, auth=('admin', 'ci-only-password'))
+    token = base64.b64encode(b'admin:ci-only-password').decode()
+    return TestClient(app, headers={'Authorization': 'Basic ' + token})
 
 
 def test_authentication_and_health(client):
