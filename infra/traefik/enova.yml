@@ -1,0 +1,18 @@
+http:
+  routers:
+    enova:
+      rule: "Host(`enova.io.home.arpa`)"
+      entryPoints:
+        - websecure
+      service: enova
+      middlewares:
+        - secHeaders
+      tls:
+        certResolver: ziebartCA
+
+  services:
+    enova:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://127.0.0.1:8086"

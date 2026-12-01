@@ -59,20 +59,20 @@ DNS, Zertifikat und Proxyroute sind noch nicht als eingerichtet bestätigt.
 Eine DNS-Abfrage aus der Entwicklungsumgebung konnte den Namen am 01.12.2026
 nicht auflösen; das belegt nicht den Resolverstand auf Picard oder anderen Clients.
 
-Die interne DNS-Zuordnung soll auf den vorhandenen HTTPS-Reverseproxy zeigen.
-Dieser terminiert TLS über das bestehende interne Zertifikatssystem und reicht
-Anfragen unter `/` an den Webdienst auf Containerport 8080 weiter. Bei einem
-Proxy direkt auf dem Host oder im Hostnetz ist dafür die vorgesehene Bindung
-`http://127.0.0.1:8086` verwendbar. Bei einem Proxy in einem separaten Docker-
-Bridge-Netz muss stattdessen eine gezielte gemeinsame Netzverbindung mit dem
-Webdienst eingerichtet werden; dessen `127.0.0.1` ist nicht der Picard-Host.
-Dafür sind Proxyprodukt und dessen Betriebsform noch zu klären. Die vorhandene
-Loopback-Bindung nicht pauschal für alle Hostinterfaces öffnen.
+Der Benutzer hat die bestehende Traefik-Datei
+`/opt/docker/traefik/data_config/dynamic/iobroker.yml` bereitgestellt. Sie verwendet
+`websecure`, `secHeaders`, den TLS-Resolver `ziebartCA` und ein Loopback-Backend.
+Die entsprechende neue eNoVa-Vorlage liegt unter
+[infra/traefik/enova.yml](../../infra/traefik/enova.yml) und routet den Hostnamen an
+`http://127.0.0.1:8086`. Die Anwendung bleibt auf Host-Loopback gebunden.
 
-Die Größenbegrenzung des Proxys muss mindestens die bis zu 12 MiB großen
-JSON-Anfragen der Anwendung zulassen (8 MiB XML plus Base64-Overhead).
-Die Anwendungsanmeldung und die Authorization-Weitergabe erhalten. Eine
-Proxykonfiguration oder Zertifikatsausstellung wurde noch nicht verändert.
+[Installation, Prüfung und Rücknahme](../../infra/traefik/README.md) sind
+vorbereitet. Die YAML-Datei wurde mit einem YAML-Parser strukturell geprüft;
+keine Traefik-Laufzeitprüfung oder Liveinstallation erfolgt. Die vollständige
+Middlewarekonfiguration `secHeaders` wurde noch nicht gelesen. DNS-Zuordnung,
+Zertifikatsausstellung, Headerverträglichkeit der Dokumentvorschau und tatsächlich
+aktivierte Route bleiben live zu prüfen. Die bestehende ioBroker-Datei und das
+interne CA-System wurden nicht verändert.
 
 ## Erster Start auf Picard
 
@@ -123,3 +123,4 @@ Offen sind Erstinstallation/Registrypull auf Picard, Zielarchitektur,
 DNS-/TLS-/Proxy-Anbindung der festgelegten HTTPS-Adresse, Liveprüfung von Upload/Vorschau/Export, fachliche Abnahme sowie
 gegebenenfalls eigener MCP-Tunnel, Git-Identität, Datenträgerquote und der
 Cloud-Aufgabentest bei ausgeschalteter Desktop-App.
+
