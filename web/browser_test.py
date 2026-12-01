@@ -1,6 +1,6 @@
 """Run against the authenticated CI server; exercises the actual browser workflow."""
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
@@ -9,7 +9,7 @@ with sync_playwright() as playwright:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto('http://127.0.0.1:8080/')
-    page.wait_for_function("document.getElementById('version').textContent.includes('0.1.0')")
+    expect(page.locator('#version')).to_have_text('v0.1.0')
     page.locator('#file').set_input_files('demo-output/xjustiz_nachricht_beispiel_ersuchenSachentscheidung_mehrfach.xml')
     page.locator('#answer-form').wait_for(state='visible')
     page.locator('#settings').click()
@@ -20,7 +20,7 @@ with sync_playwright() as playwright:
     for selector in page.locator('.decision').all():
         selector.select_option(index=1)
     page.locator('#preview-answer').click()
-    page.wait_for_function("document.getElementById('tab-answer').getAttribute('aria-selected')==='true'")
+    expect(page.locator('#tab-answer')).to_have_attribute('aria-selected', 'true')
     page.frame_locator('#preview').get_by_text('Mara', exact=False).first.wait_for()
     with page.expect_download() as downloaded:
         page.locator('#export-xml').click()
@@ -29,6 +29,6 @@ with sync_playwright() as playwright:
     page.screenshot(path='artifacts/enova-desktop.png', full_page=True)
     page.set_viewport_size({'width': 390, 'height': 844})
     page.screenshot(path='artifacts/enova-mobile.png', full_page=True)
-    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    assert page.evaluate('() => document.documentElement.scrollWidth <= window.innerWidth')
     assert not errors, errors
     browser.close()
