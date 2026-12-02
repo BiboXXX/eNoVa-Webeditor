@@ -1,22 +1,23 @@
 # Betriebsstand eNoVa-Webeditor
 
-Stand: 02.12.2026. **Webversion 0.1.1 ist auf Picard gestartet, healthy und unter
-https://enova.io.home.arpa/ ohne Anmeldung erreichbar. Import, Vorschau, XML-/ZIP-
-Export und Flurstückteilung sind über die produktive HTTPS-API geprüft.**
+Stand: 02.12.2026. **Webversion 0.1.2 ist auf Picard installiert, healthy und unter
+https://enova.io.home.arpa/ ohne Anmeldung erreichbar. Die GUI verwendet sachliche
+Funktionsbezeichnungen und kurze Bedienhinweise. Die neue Oberfläche wurde live
+geprüft; der fachliche HTTPS-API-Ablauf war zuvor mit Version 0.1.1 erfolgreich.**
 
 ## Installierte Version und Quellen
 
-- Installierter Webquellcommit: `1a4cb4bf200c7e585721f239c51f215b48dcc628`.
+- Installierter Webquellcommit: `5cee5b8999c360e22bff80888d6bdbf4a18d61fc`.
 - Veröffentlichtes Image:
-  `ghcr.io/biboxxx/enova-webeditor:1a4cb4bf200c7e585721f239c51f215b48dcc628`.
+  `ghcr.io/biboxxx/enova-webeditor:5cee5b8999c360e22bff80888d6bdbf4a18d61fc`.
 - Registry-Digest und vom Host gemeldete Image-ID:
-  `sha256:a0fa7820ce84d05a22ec0a143ba34ae3379473324d51714bf15a72523da2932d`.
+  `sha256:ea337fc2046683a298b0f07a83e38d7aa71468faf987df87c2517fc5f1f9109d`.
 - Die lokale Compose-Override fixiert dieses tatsächlich verfügbare Image als
-  `local/enova-pinned:a0fa7820ce84d05a22ec0a143ba34ae3379473324d51714bf15a72523da2932d`.
-- Backend: ausschließlich Host-Loopback, Port 8087. Die bisherige Passwortpflicht
-  ist in der installierten App-Compose entfernt (`legacy_password_in_compose=false`).
+  `local/enova-pinned:ea337fc2046683a298b0f07a83e38d7aa71468faf987df87c2517fc5f1f9109d`.
+- Backend: ausschließlich Host-Loopback, Port 8087; keine Passwortpflicht in der
+  installierten App-Compose (`legacy_password_in_compose=false`).
 - Root-Betriebszugang aus geprüftem Quellstand
-  `9b52a761c5ae92d13d7c4fe01dac22a2ec6ca520`; MCP-Health meldet Version 0.2.0.
+  `9b52a761c5ae92d13d7c4fe01dac22a2ec6ca520`; MCP-Health zuletzt Version 0.2.0.
 - Vorhandener Entwicklungscheckout zuletzt auf `64707bf6` und unverändert
   nachgewiesen; dieser Checkout ist kein Nachweis der produktiven Webversion.
 - Ursprüngliche Forkbasis: `1c4b52d6b6bf71359372687e356af608fb4b4a35` aus
@@ -28,30 +29,38 @@ GitHub-main oder `latest` ersetzt diese konkrete Versionszuordnung nicht.
 
 ## Tatsächliche Bereitstellung auf Picard
 
-Konfigurationscheck und Status wurden über den begrenzten Hostbroker gelesen.
-Vor dem Start: gültige Konfiguration, Port 8087, kein Webcontainer.
-Der feste Betriebsauftrag `update` mit ID
-`3561613470544a1c9a3b25046d195dc7` wurde gestartet und anschließend bis zum
-tatsächlichen Abschluss `succeeded` zurückgelesen.
+Vor dem Update wurde Version 0.1.1 aus
+`1a4cb4bf200c7e585721f239c51f215b48dcc628` als laufend und healthy nachgewiesen.
+Nach erfolgreicher vollständiger Webpipeline wurde ausschließlich der feste
+eNoVa-Betriebsauftrag `update` mit ID `24d45d8cb3b945089b83a35bea505aec`
+gestartet und bis zum tatsächlichen Abschluss `succeeded` zurückgelesen.
 
-Start am 02.12.2026 gegen 11:07 Uhr MEZ. Installierte Quellrevision und Image-ID
-stimmen mit dem geprüften Webbuild überein. Nach dem Funktionstest erneut
-bestätigt: `running=true`, `health=healthy`, `restart_count=0`.
-Die gefilterten Betriebsereignisse zeigen Prozessstart, abgeschlossenen
-Anwendungsstart und lauschenden Server. Keine freien Rohlogs veröffentlicht.
+Übernahme am 02.12.2026 gegen 11:28 Uhr MEZ. Installierte Quellrevision und
+Image-ID stimmen mit dem geprüften Webbuild überein. Nach dem Wechsel bestätigt:
+`running=true`, `health=healthy`, `restart_count=0`, Port 8087.
+Der geprüfte Updatepfad sichert Konfiguration und Vorgängerimage vor dem Wechsel
+privat und prüft auf Drift. Kein pauschales Zurücksetzen des Entwicklungscheckouts.
+Persönliche Browserkontakte und lokale Hostkonfiguration wurden nicht geändert.
 
-Die vom Benutzer vorgenommene Entfernung der alten Compose-Passwortpflicht
-ist durch den positiven Konfigurationscheck nachgewiesen. Der Chat hat weder
-`.env` noch die Basis-Compose oder Traefik überschrieben.
+Werbende Texte wie „XJustiz. Einfach bearbeiten.“, „Vom Ersuchen zur Antwort.“,
+„Digitaler Arbeitsplatz“ und „Alles im Blick.“ sind entfernt. Verwendet werden
+„XJustiz-Nachricht bearbeiten“, „Nachricht öffnen“, „Antwort“ und
+„Dokumentvorschau“ mit kurzen Bedienhinweisen. Dekorative Einführungstexte und
+die Einleitung im Kontaktdialog sind entfernt; die Überschrift ist kompakter.
+Die Vorgabe für sachliche GUI-Texte steht dauerhaft in `AGENTS.md`.
+
+Der Chat hat weder `.env` noch die Basis-Compose oder Traefik überschrieben.
 Die tatsächlich installierte Traefik-Datei wurde nicht gelesen/geändert.
 
 ## Liveprüfungen
 
 - **Browser:** `https://enova.io.home.arpa/` öffnet jetzt eNoVa statt Zigbee2MQTT,
-  ohne Passwortdialog. Version v0.1.1, Startoberfläche und Datei-Auswahl sichtbar;
-  keine vom Browser gemeldeten JavaScript-/Konsolenfehler. Oberfläche visuell geprüft.
-- **HTTPS-Health:** `ready=true`, Version 0.1.1 und erwartete Upstream-Revision.
-- **HTTPS-API ohne Zugangsdaten:** Katalog, XML-Import, Antwortvorschau, XML-Export,
+  ohne Passwortdialog. Version v0.1.2, sachliche Überschriften, Startoberfläche und Datei-Auswahl sichtbar;
+  keine vom Browser gemeldeten JavaScript-/Konsolenfehler. Neue Oberfläche visuell geprüft.
+- **HTTPS-Health:** aktuelle Version 0.1.2; der Docker-Healthcheck ist healthy.
+  Die Upstream-Revision bleibt unverändert.
+- **Fachlicher HTTPS-API-Livetest auf Version 0.1.1:** Katalog, XML-Import,
+  Antwortvorschau, XML-Export ohne Zugangsdaten,
   ZIP-Export mit `antwort.html` und `xjustiz_nachricht.xml`, Aufteilen in drei
   wohlgeformte Flurstück-XML-Dateien erfolgreich.
 - Exportierte XML ist wohlgeformt, enthält die synthetischen Testangaben und
@@ -73,7 +82,7 @@ war bereits im CI-Browser ohne Credentials erfolgreich.
 
 ## Versions- und Infrastrukturprüfungen in GitHub
 
-- [Webpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46841054636):
+- [Webpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46860235125):
   23 XML-/API-Tests, JavaScript-/Compose-Prüfung ohne Passwort, Chromium-Workflow
   einschließlich Upload/Vorschau/Download, Desktop/Mobil-Screenshots und kein
   horizontaler Überlauf bei 390 px. Tatsächlich gebauter unprivilegierter
@@ -119,23 +128,21 @@ Export bleibt unsigniert; keine beBPo-Versendung oder vollständige XSD-/Fachabn
 ## Sicherung und Rücknahmebasis
 
 Der ausgeführte feste Updater sichert die betroffenen Konfigurationen und
-Container-Metadaten privat unter `state/` und fixiert das tatsächlich geladene
-Image. Die konkreten privaten Sicherungsinhalte wurden nicht in den Chat
-übernommen. Die Installation des Betriebszugangs verfügt zusätzlich über die
-vom Installer angelegte private Rücknahmebasis `state/ops-install-*`.
+Container-Metadaten privat unter `state/` und fixiert die tatsächlichen Images.
+Private Sicherungsinhalte wurden nicht in den Chat übernommen.
+Die Installation des Betriebszugangs verfügt zusätzlich über die vom Installer
+angelegte private Rücknahmebasis `state/ops-install-*`.
 
-Dies war die erste nachgewiesene eNoVa-Webinstallation: Vorher war kein
-Webcontainer vorhanden. **Es gibt deshalb noch keinen gesunden produktiven
-Vorgänger für `production_rollback`.** Kein erfolgreicher Picard-Rollback behauptet.
-Für Rücknahme dieser Erstinstallation gegebenenfalls den eNoVa-Update-Timer
-anhalten und ausschließlich das Compose-Projekt im Ordner `app` stoppen;
-Quellen, Konfigurationen und Sicherungen erhalten. Keine globalen Prunes oder
-`down --volumes`. Bereits exportierte Dokumente bleiben von Code-Rücknahmen unberührt.
-
-Die ältere veröffentlichte Version 0.1.0 aus
-`9530f38066c839f48d42032e633da059ebc9ede4` ist kein nachgewiesener produktiver
-Vorgänger. Ihre lokale Verfügbarkeit und erforderliche Passwortkonfiguration
-wären vor einer bewusst gewünschten Installation erneut zu prüfen.
+Gesunder produktiver Vorgänger ist nun Version 0.1.1 aus
+`1a4cb4bf200c7e585721f239c51f215b48dcc628` mit Image-ID
+`sha256:a0fa7820ce84d05a22ec0a143ba34ae3379473324d51714bf15a72523da2932d`.
+Dieser Stand wurde unmittelbar vor dem Update laufend und healthy gelesen.
+Der Updatepfad erhält das alte lokale Image-Tag und vermerkt den Vorgänger für
+`production_rollback`. Eine tatsächliche Rücknahme auf Picard wurde nicht
+durchgeführt. Bei bewusster Rücknahme eNoVa-Autoupdates pausieren und danach
+Version, Health und Browser prüfen; Drift darf nicht überschrieben werden.
+Bereits exportierte Dokumente und Browserkontakte bleiben davon unberührt.
+Keine globalen Prunes oder `down --volumes`.
 
 ## Automatischer GitHub-Abgleich und offene Punkte
 
