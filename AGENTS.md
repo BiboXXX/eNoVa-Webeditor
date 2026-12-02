@@ -44,3 +44,11 @@ synchronisiert GitHub und genau den Webdienst mit geprüftem Image; er führt
 keinen Code und keine Compose-Dateien aus dem schreibbaren Checkout als root aus.
 Änderungen an installierten Steuerdateien benötigen eine gezielte Aktualisierung;
 GitHub-Sync ersetzt sie nicht automatisch.
+
+Der optionale Betriebszugang nutzt ausschließlich den root-eigenen
+`ops_host.py` über einen lokal eingebundenen Unix-Socket. Nur feste eNoVa-Aktionen
+sind erlaubt; keine freien Pfade, Shellbefehle oder Docker-API-Weiterleitung.
+Mutationen mit `production_job_get` bis zum Abschluss prüfen. Rohlogs,
+Containerinspect, Compose-Inhalte und Sicherungen nicht in den Chat übernehmen.
+Vor Rücknahme automatische eNoVa-Updates pausieren; andere Projekte und Traefik
+bleiben außerhalb des Betriebszugangs.

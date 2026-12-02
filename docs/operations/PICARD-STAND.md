@@ -137,3 +137,19 @@ weiterhin eine gezielte Portierung nach Python.
 
 Anleitungen: [Picard](../../infra/picard/README.md),
 [Traefik](../../infra/traefik/README.md), [Webarchitektur](../../web/ARCHITECTURE.md).
+
+## Begrenzter Betriebszugang
+
+Der eigene eNoVa-MCP-Zugang wurde erfolgreich verbunden: Projektidentität,
+Dateizugriff und Befehlsausführung mit Exitcode 0 tatsächlich geprüft. Der
+vorhandene Entwicklungsworkspace steht noch auf 64707bf6 und ist unverändert.
+Produktionszugriff wurde nicht vorgetäuscht: Der bestehende Connector hat keinen
+Zugriff auf App/Control oder den Docker-Socket.
+
+Ein optionaler root-eigener Unix-Socket-Broker mit festen eNoVa-Aktionen und
+Installer wird jetzt ergänzt. Status, gefilterte Ereignisse, Konfigurationscheck,
+Update/Rücknahme und asynchrone Jobkontrolle sind vorgesehen. Die Einrichtung
+verändert keine App-/Proxy-Konfiguration und setzt keine anderen Projekte frei.
+Vor Rootinstallation steht eine private Sicherung und anschließende Driftprüfung.
+CI-Prüfung und fester Installationscommit werden nach Abschluss dokumentiert.
+Die Installation des Betriebsdienstes auf Picard ist noch nicht erfolgt.

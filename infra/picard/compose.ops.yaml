@@ -1,0 +1,12 @@
+services:
+  workspace:
+    image: local/enova-project-mcp:0.2.0
+    environment:
+      ENOVA_OPS_SOCKET: /run/enova-ops/control.sock
+    volumes:
+      - type: bind
+        source: ../ops-socket
+        target: /run/enova-ops
+        read_only: true
+        bind:
+          create_host_path: false

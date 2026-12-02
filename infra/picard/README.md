@@ -220,3 +220,92 @@ Die Hostausgabe am 02.12.2026 zeigte außerdem `/opt/docker` mit `775 root:root`
 Die installierte Schutzprüfung verlangt dort fehlende Gruppen-/Fremdschreibrechte.
 Als gezielte Korrektur wurde `chmod g-w /opt/docker` beschrieben, ohne Rekursion;
 die tatsächliche Ausführung und der Erststart sind noch nicht bestätigt.
+
+## Begrenzten Betriebszugang nachrüsten
+
+Der Entwicklungszugang wurde am 02.12.2026 per MCP geprüft: Projektidentität und
+Jobs funktionieren. Produktionsdiagnosen benötigen den hier beschriebenen
+zusätzlichen Hostdienst. Er verwendet denselben Tunnel, keinen neuen Runtime-Key.
+Die Webversion bleibt 0.1.1, der neue MCP-Server trägt Version 0.2.0.
+
+Als root einen separaten Checkout außerhalb von `/opt/docker/enova` aus einem
+festen geprüften Commit anlegen und ausführen:
+
+```bash
+ops_setup=$(mktemp -d /tmp/enova-ops-setup.XXXXXX)
+git clone https://github.com/BiboXXX/eNoVa-Webeditor.git "$ops_setup/source"
+git -C "$ops_setup/source" checkout --detach GEPRUEFTER_BETRIEBSZUGANG_COMMIT
+python3 "$ops_setup/source/infra/picard/install-operations.py"
+```
+
+Die Vorprüfung verlangt root-eigene, nicht gruppen-/fremdschreibbare Elternordner
+und unveränderte unterstützte Steuerdateien. Für den nachgewiesenen Modus 775
+von `/opt/docker` wurde separat `chmod g-w /opt/docker` beschrieben, ohne Rekursion.
+Abweichende lokale MCP-Steuerdateien, vorhandene Overrides oder gleichnamige Units
+werden nicht überschrieben; zuerst gezielt abgleichen. Auch bei einer fehlenden
+App-Passwortvariable soll der Betriebszugang installierbar sein, damit seine
+bereinigte Diagnose die Ursache nennen kann.
+
+Der Installer sichert die tatsächlich ersetzten Steuerdateien und ihre Prüfsummen
+privat unter `state/ops-install-*`. Er installiert den root-eigenen
+`enova-operations.service`, baut das MCP-Image 0.2.0 und startet nur den
+Entwicklungsworkspace und dessen Tunnel neu. Die laufende Webanwendung, `.env`,
+App-Compose, Timerkonfiguration, Quellcheckout und Traefik werden dabei nicht
+aktualisiert. Kurzzeitige Unterbrechung der MCP-Verbindung ist zu erwarten.
+Build-/Installationsfehler werden privat in `install.log` beim Backup abgelegt.
+
+Anschließend lesend prüfen:
+
+```bash
+systemctl is-active enova-operations.service
+python3 /opt/docker/enova/control/ops_client.py config_check
+python3 /opt/docker/enova/control/ops_client.py status
+```
+
+Ein `ok=false` mit `legacy_password_required` oder `invalid_compose` bedeutet einen
+konkreten App-Konfigurationsbefund; er ist nicht gleichbedeutend mit einem defekten
+MCP-/Socketzugang. Keine Rohkonfiguration oder privaten Installationslogs posten.
+Die MCP-Verbindung/Werkzeugliste nach dem Neustart neu einlesen bzw. neu verbinden.
+
+| Werkzeug | Feste Aktion |
+| --- | --- |
+| `production_config_check` | App-Compose prüfen; nur erlaubte Felder und Fehlerkategorie zurückgeben |
+| `production_status` | Genau Projekt `enova-webeditor`, Dienst `web`: Image, Revision, Health |
+| `production_logs` | Letzte 100 Zeilen/15 Minuten in bekannte Betriebsereignisse umsetzen; freie Texte auslassen |
+| `production_update` | Bestehenden geprüften eNoVa-Updater starten; liefert Job-ID |
+| `production_rollback` | eNoVa-Update-Timer deaktivieren, verfügbaren Vorgänger zurücknehmen; liefert Job-ID |
+| `production_job_get` | Abschluss/Ergebnis einer bekannten Betriebsjob-ID prüfen |
+
+Nur ein Betriebsjob gleichzeitig; höchstens 20 Jobnachweise. Nach Dienstneustart
+werden nicht abgeschlossene Jobs als unterbrochen markiert und nicht wiederholt.
+Zunächst realen Container-/Deploymentstand prüfen. Laufende Mutationen nicht durch
+Dienstneustart oder Rücknahme der Zugangseinrichtung unterbrechen.
+
+Der lokale Socket liegt in `ops-socket/control.sock`, root:10000 mit 0660; sein
+root-eigener Ordner hat 0750 und wird ausschließlich in den eNoVa-Workspace
+schreibgeschützt eingebunden. Der Host prüft zusätzlich Linux-Peer-UID 10000
+oder root und exakte JSON-Schlüssel. Kein TCP-Port, keine freie Befehls-/Datei-/
+Containerauswahl, keine Weiterleitung der Docker-API und kein Docker-Socket im
+Entwicklungscontainer. Andere Projekte erhalten diesen Mount nicht. Bei
+abweichendem Docker-Usernamespace-Mapping verweigert die Peerprüfung den Zugang.
+
+Der Hostdienst selbst benötigt root-/Dockerrechte. Seine Einschränkung liegt im
+kleinen validierten Protokoll und geprüften Code; er ist keine generische
+Berechtigungsbegrenzung des Docker-Daemons. Seine Steuerdateien dürfen deshalb
+nie aus dem KI-beschreibbaren Workspace als root übernommen werden.
+
+Rücknahme des Zugangs bei unveränderten installierten Dateien und ohne laufenden
+Betriebsjob, mit dem vom Installer tatsächlich ausgegebenen Sicherungsordner:
+
+```bash
+python3 /opt/docker/enova/control/install-operations.py restore /opt/docker/enova/state/ops-install-KONKRETE_SICHERUNG
+```
+
+Die Rücknahme prüft Drift, stoppt ausschließlich den neuen Betriebsdienst,
+stellt die gesicherten MCP-Dateien wieder her und startet den bisherigen
+Entwicklungszugang neu. Die Webanwendung bleibt erhalten. Der laufende Dienst
+kann bei Bedarf sofort mit `systemctl stop enova-operations.service` vom
+MCP getrennt werden; vorher laufende Betriebsjobs kontrollieren.
+
+Die Installation auf Picard und eine tatsächliche Produktionsdiagnose sind
+noch nicht erfolgt. Tests/Nachweis stehen im aktuellen Betriebsstand.

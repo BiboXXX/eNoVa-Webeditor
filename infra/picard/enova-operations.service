@@ -1,0 +1,29 @@
+[Unit]
+Description=Restricted eNoVa production operations broker
+After=docker.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/docker/enova/control
+ExecStart=/usr/bin/python3 -B /opt/docker/enova/control/ops_host.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/docker/enova/app /opt/docker/enova/state /opt/docker/enova/github.git /opt/docker/enova/ops-socket
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TasksMax=64
+MemoryMax=512M
+KillMode=control-group
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

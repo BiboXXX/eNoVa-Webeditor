@@ -32,6 +32,7 @@ def with_lifespan(test):
 class ProtocolTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temp = tempfile.TemporaryDirectory()
+        os.environ.pop('ENOVA_OPS_SOCKET', None)
         os.environ['WORKSPACE'] = self.temp.name
         os.environ['JOB_STATE'] = str(Path(self.temp.name) / 'jobs')
         sys.modules.pop('server', None)
@@ -62,6 +63,22 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
         info = await self.call('tools/call', {'name': 'project_info', 'arguments': {}})
         self.assertFalse(info.json()['result'].get('isError', False), info.text)
         self.assertIn('production_deployment', info.text)
+
+    @with_lifespan
+    async def test_operations_are_explicit_and_unavailable_without_socket(self):
+        # Enable only for this reloaded server instance; no fake successful host action.
+        os.environ['ENOVA_OPS_SOCKET'] = str(Path(self.temp.name) / 'absent.sock')
+        try:
+            self.server = importlib.reload(self.server)
+            ops_app = self.server.build_app()
+            async with ops_app.router.lifespan_context(ops_app):
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=ops_app), base_url='http://workspace:8012') as client:
+                    response = await client.post('/mcp', json={'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list', 'params': {}}, headers={'Accept': 'application/json, text/event-stream'})
+                    names = {tool['name'] for tool in response.json()['result']['tools']}
+                    self.assertTrue({'production_status', 'production_logs', 'production_config_check', 'production_update', 'production_rollback', 'production_job_get'} <= names)
+            self.assertEqual(self.server.production_status()['error'], 'operations_unavailable')
+        finally:
+            os.environ.pop('ENOVA_OPS_SOCKET', None)
 
     @with_lifespan
     async def test_host_and_origin_protection(self):

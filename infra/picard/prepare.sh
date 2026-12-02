@@ -35,7 +35,7 @@ git clone --no-hardlinks -- "$source_repo" "$base/workspace"
 git -C "$base/workspace" checkout --detach "$revision"
 git -C "$base/workspace" remote set-url origin https://github.com/BiboXXX/eNoVa-Webeditor.git
 git -C "$base/workspace" switch -c picard-development
-for file in Dockerfile .dockerignore requirements.txt jobs.py server.py egress.py compose.yaml deploy.py enable-updates.sh enova-update.service enova-update.timer; do
+for file in Dockerfile .dockerignore requirements.txt jobs.py server.py egress.py ops_client.py compose.yaml deploy.py enable-updates.sh enova-update.service enova-update.timer; do
   install -m 0644 "$source_repo/infra/picard/$file" "$base/control/$file"
 done
 install -m 0644 "$source_repo/compose.yaml" "$base/app/compose.yaml"

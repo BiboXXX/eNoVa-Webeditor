@@ -6,6 +6,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends git bash ca-cer
 WORKDIR /opt/project-mcp
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-COPY jobs.py server.py egress.py ./
+COPY jobs.py server.py egress.py ops_client.py ./
 USER 10000:10000
 CMD ["python", "/opt/project-mcp/server.py"]
