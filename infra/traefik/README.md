@@ -8,7 +8,7 @@ Nur Hostregel, Router-/Servicename und Backendport unterscheiden sich.
 ## Voraussetzungen
 
 - Webanwendung gestartet und lokal unter `http://127.0.0.1:8086/healthz` bereit.
-- `.env`: `ENOVA_BIND_ADDRESS=127.0.0.1`, `ENOVA_PORT=8086`, eigenes Passwort und
+- `.env`: `ENOVA_BIND_ADDRESS=127.0.0.1`, `ENOVA_PORT=8086` und
   fester erfolgreich geprüfter Image-Tag. Die vorhandene Loopback-Bindung erhalten.
 - Interner DNS-Eintrag `enova.io.home.arpa` zeigt auf denselben HTTPS-Proxy wie
   `iobroker.io.home.arpa`.
@@ -16,8 +16,10 @@ Nur Hostregel, Router-/Servicename und Backendport unterscheiden sich.
   `/opt/docker/traefik/data_config/dynamic/` und die genannten Middleware-,
   EntryPoint- und Resolverdefinitionen sind tatsächlich aktiv.
 
-Die Anwendung besitzt bereits eine eigene Anmeldung. Die Vorlage fügt keine
-zweite `auth`-Middleware hinzu. Authorization-Header unverändert weiterreichen.
+Die Anwendung und die eNoVa-Vorlage verwenden keine Anmeldung. Es wird keine
+`auth`-Middleware ergänzt. Auf Picard ist 8086 bereits durch Zigbee2MQTT belegt;
+bei lokaler Auswahl von 8087 sowohl `.env` als auch die neue eNoVa-Route auf
+`127.0.0.1:8087` abstimmen. Die Vorlage verwendet generisch noch 8086.
 
 ## Gezielte Bereitstellung
 
@@ -44,9 +46,9 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8086/
 getent hosts enova.io.home.arpa
 ```
 
-Erwartet: Health mit `ready=true`, die Oberfläche ohne Anmeldung liefert `401`,
+Erwartet: Health mit `ready=true`, die Oberfläche ohne Anmeldung liefert `200`,
 DNS liefert die vorgesehene Proxyadresse. Danach im Browser HTTPS-Adresse öffnen:
-Zertifikat vertrauenswürdig und für diesen Namen gültig, Anmeldung, Upload,
+Zertifikat vertrauenswürdig und für diesen Namen gültig, direkter Zugriff, Upload,
 sichtbare Vorschau und Export mit einer synthetischen Testdatei prüfen. Auch die
 Vorschau im iframe prüfen: die tatsächlichen globalen `secHeaders` sind noch nicht
 vollständig gelesen und könnten die Content Security Policy beeinflussen.

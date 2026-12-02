@@ -1,7 +1,8 @@
 # Betriebsstand eNoVa-Webeditor
 
-Stand: 01.12.2026. **Webversion 0.1.0 entwickelt, geprüft und als Containerimage
-veröffentlicht. Auf Picard noch nicht installiert.**
+Stand: 02.12.2026. **Version 0.1.1 ohne Authentifizierung in Prüfung.
+Die nachfolgend genannten Buildnachweise beziehen sich noch auf 0.1.0.
+Hosteinrichtung vom Benutzer angelegt; laufender Webcontainer nicht nachgewiesen.**
 
 ## Quellen und veröffentlichtes Image
 
@@ -144,3 +145,21 @@ DNS-/TLS-/Proxy-Anbindung der festgelegten HTTPS-Adresse, Liveprüfung von Uploa
 gegebenenfalls eigener MCP-Tunnel, Git-Identität, Datenträgerquote und der
 Cloud-Aufgabentest bei ausgeschalteter Desktop-App.
 
+
+## Beauftragte Umstellung ohne Anmeldung
+
+Der Benutzer hat am 02.12.2026 die Entfernung der ergänzten HTTP-Basic-Anmeldung
+ausdrücklich beauftragt. Version 0.1.1 entfernt sie aus Oberfläche, API, Compose,
+Beispielkonfiguration und Testaufbau. Kein dauerhafter Dokumentbestand, keine
+Accounts oder zusätzliche Authentifizierung. Temporäre Verarbeitung, optionale
+Browserkontakte und Import-/Exportablauf bleiben erhalten. Der neue CI-Nachweis
+und Image-Digest werden nach erfolgreichem Build aktualisiert.
+
+Die Hostausgabe belegt `/opt/docker/enova/control/deploy.py` und die vorbereiteten
+Unterordner. Der Updater brach wegen `775 root:root` an `/opt/docker` ab; Port 8086
+wird von Zigbee2MQTT belegt. Gezielt fehlende Gruppenschreibrechte am Elternordner
+und freier Alternativport 8087 wurden als Korrektur beschrieben. Deren Ausführung,
+Start, Timeraktivierung und Proxy-/Browserabnahme sind noch nicht bestätigt.
+Ein vorhandener Passwortwert in der alten geschützten Compose-Konfiguration
+kann vorerst bestehen bleiben: Das neue Image ignoriert ihn. Ein Imageupdate
+ersetzt keine root-eigenen lokalen Compose-/`.env`-Dateien.

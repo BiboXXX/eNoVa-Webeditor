@@ -20,7 +20,6 @@ jobs:
       packages: write
     env:
       PYTHONPATH: web
-      ENOVA_PASSWORD: ci-only-password
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
@@ -65,7 +64,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run -d --name enova-web-ci --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=700 -e ENOVA_PASSWORD=ci-only-password -p 127.0.0.1:8080:8080 enova-webeditor:tested
+          docker run -d --name enova-web-ci --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=700 -p 127.0.0.1:8080:8080 enova-webeditor:tested
           trap 'docker logs enova-web-ci; docker rm -f enova-web-ci' EXIT
           python web/container_test.py
       - name: Publish successful main build to GHCR

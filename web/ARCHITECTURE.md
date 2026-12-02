@@ -44,8 +44,10 @@ zweiter Regelsatz. Jede Änderung daran löst die Webpipeline aus.
 
 ## Konfiguration und Datenschutz
 
-HTTP Basic schützt Oberfläche und API. Ohne Passwort ist die Anwendung nicht
-bereit. Standardmäßig wird der Port ausschließlich auf Host-Loopback gebunden;
+Oberfläche, statische Dateien und API sind ohne Anmeldung verfügbar. Es gibt
+keine Benutzerverwaltung und keine Passwortkonfiguration. Alte `ENOVA_USERNAME`-/
+`ENOVA_PASSWORD`-Werte werden nicht ausgewertet; auch die Health-Prüfung benötigt
+sie nicht. Standardmäßig wird der Port ausschließlich auf Host-Loopback gebunden;
 für Netzwerkzugriff einen HTTPS-Reverseproxy verwenden. Der Browser sendet XML
 und Kontaktangaben nur an denselben Server. Keine externen Fonts, CDNs, Analyse-
 oder Telemetriedienste. Keine dauerhafte serverseitige Dokumentablage und keine

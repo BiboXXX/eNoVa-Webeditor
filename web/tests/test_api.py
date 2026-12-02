@@ -1,4 +1,3 @@
-import base64
 from io import BytesIO
 from zipfile import ZipFile
 
@@ -11,16 +10,22 @@ from test_core import answer, doc
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setenv('ENOVA_PASSWORD', 'ci-only-password')
-    token = base64.b64encode(b'admin:ci-only-password').decode()
-    return TestClient(app, headers={'Authorization': 'Basic ' + token})
+    monkeypatch.delenv('ENOVA_PASSWORD', raising=False)
+    monkeypatch.delenv('ENOVA_USERNAME', raising=False)
+    return TestClient(app)
 
 
-def test_authentication_and_health(client):
-    assert TestClient(app).get('/').status_code == 401
-    assert client.get('/').status_code == 200
+@pytest.mark.parametrize('legacy_password', [None, '', 'unused-legacy-password'])
+def test_access_and_health_without_credentials(client, monkeypatch, legacy_password):
+    if legacy_password is not None:
+        monkeypatch.setenv('ENOVA_PASSWORD', legacy_password)
+        monkeypatch.setenv('ENOVA_USERNAME', 'unused-legacy-user')
+    for path in ['/', '/static/app.js', '/api/catalog', '/healthz']:
+        response = client.get(path)
+        assert response.status_code == 200, path
+        assert 'www-authenticate' not in response.headers
+        assert response.headers['cache-control'] == 'no-store'
     assert client.get('/healthz').json()['ready']
-    assert client.get('/').headers['cache-control'] == 'no-store'
 
 
 def test_inspect_preview_and_unsigned_exports(client):

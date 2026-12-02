@@ -16,7 +16,6 @@ jobs:
     timeout-minutes: 20
     env:
       PYTHONPATH: web
-      ENOVA_PASSWORD: ci-only-password
     steps:
       - uses: actions/checkout@v7
         with:
@@ -67,7 +66,7 @@ jobs:
           node --check web/enova_web/static/app.js
           docker compose config --quiet
           docker build -f web/Dockerfile -t enova-upstream-candidate .
-          docker run -d --name enova-upstream-ci --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=700 -e ENOVA_PASSWORD=ci-only-password -p 127.0.0.1:8080:8080 enova-upstream-candidate
+          docker run -d --name enova-upstream-ci --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=700 -p 127.0.0.1:8080:8080 enova-upstream-candidate
           trap 'docker logs enova-upstream-ci; docker rm -f enova-upstream-ci' EXIT
           python web/container_test.py
       - name: Publish compatible merge and explicitly trigger full image pipeline

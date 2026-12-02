@@ -17,6 +17,8 @@ lesen. Bestehende Quellen und tatsächlich bereitgestellte Version getrennt prü
   keine Java-Laufzeit. Fachregeln aus der XSLT nicht stillschweigend neu erfinden.
 - Das Compose im Repositoryroot startet die Webanwendung. Das getrennte Compose
   unter `infra/picard` dient ausschließlich dem optionalen KI-Entwicklungszugang.
+- Die Webanwendung hat ausdrücklich keine Anmeldung oder Benutzerverwaltung.
+  Keine neue Passwortpflicht ohne Auftrag einführen.
 - Keine echten Dokumente, Kontaktdaten, Passwörter oder Livebackups veröffentlichen.
   Hochgeladene Dokumente werden nicht dauerhaft serverseitig gespeichert.
 - Export ist unsigniert. Keine Referenz auf eine nicht vorhandene PKCS#7-Datei

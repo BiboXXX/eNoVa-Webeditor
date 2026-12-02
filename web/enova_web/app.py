@@ -1,6 +1,3 @@
-import base64
-import binascii
-import hmac
 import os
 from pathlib import Path
 import threading
@@ -25,21 +22,6 @@ class Boundary:
     async def __call__(self, scope, receive, send):
         if scope['type'] != 'http':
             return await self.app(scope, receive, send)
-        headers = dict(scope['headers'])
-        if scope['path'] != '/healthz':
-            password = os.environ.get('ENOVA_PASSWORD', '')
-            user = os.environ.get('ENOVA_USERNAME', 'admin')
-            expected = (user + ':' + password).encode('utf-8')
-            try:
-                scheme, token = headers.get(b'authorization', b'').split(b' ', 1)
-                actual = base64.b64decode(token, validate=True)
-                authorized = bool(password) and scheme.lower() == b'basic' and hmac.compare_digest(actual, expected)
-            except (ValueError, binascii.Error):
-                authorized = False
-            if not authorized:
-                response = JSONResponse({'detail': 'Anmeldung erforderlich.'}, status_code=401,
-                    headers={'WWW-Authenticate': 'Basic realm="eNoVa-Webeditor", charset="UTF-8"'})
-                return await response(scope, receive, send)
         # Buffer at most 12 MiB before parsing JSON; applies without Content-Length too.
         chunks, size = [], 0
         while True:
@@ -92,9 +74,8 @@ async def xslt_error(request, error):
 
 @app.get('/healthz')
 def health():
-    return JSONResponse({'ready': bool(os.environ.get('ENOVA_PASSWORD')), 'version': __version__,
-                         'upstream_commit': os.environ.get('UPSTREAM_COMMIT', 'development')},
-                        status_code=200 if os.environ.get('ENOVA_PASSWORD') else 503)
+    return JSONResponse({'ready': True, 'version': __version__,
+                         'upstream_commit': os.environ.get('UPSTREAM_COMMIT', 'development')})
 
 
 @app.get('/')

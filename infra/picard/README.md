@@ -1,6 +1,7 @@
 # Picard: eNoVa unter /opt/docker/enova
 
-Vorbereitet, noch nicht live installiert. Anwendung und GitHub-/Imageabgleich
+Hosteinrichtung vom Benutzer angelegt; laufende Webversion noch nicht nachgewiesen.
+Anwendung und GitHub-/Imageabgleich
 laufen unabhängig von Desktop-App und MCP-Tunnel. Der optionale Entwicklungszugang
 benötigt einen eigenen verbundenen eNoVa-Tunnel. ioBroker und Transkorder bleiben
 getrennt; deren Zugänge werden nicht als Hostshell verwendet.
@@ -41,14 +42,17 @@ Installation aus einem anders benannten Ordner. GitHub- und Registry-Zugangsdate
 des Chats werden nicht auf Picard übertragen. Falls ein Pull Anmeldung verlangt,
 ausschließlich lokal einen passenden lesenden Zugang einrichten.
 
-## 2. Passwort setzen und Anwendung starten
+## 2. Lokale Einstellungen prüfen und Anwendung starten
 
 ```bash
 nano /opt/docker/enova/app/.env
 ```
 
-Eigenes langes `ENOVA_PASSWORD` setzen; `ENOVA_IMAGE_TAG=latest` für automatische
-Updates belassen. Benutzer standardmäßig `admin`, Hostbindung `127.0.0.1:8086`.
+Die Anwendung hat keine Anmeldung oder Benutzerverwaltung. `ENOVA_IMAGE_TAG=latest`
+für automatische Updates belassen. Auf Picard `ENOVA_PORT=8087` verwenden, sofern
+dieser Port frei ist: 8086 ist laut Hostausgabe bereits durch Zigbee2MQTT belegt.
+`ENOVA_BIND_ADDRESS=127.0.0.1` erhalten. Die generische Compose-Vorlage verwendet
+weiterhin 8086; die lokale `.env` überschreibt diesen Standard.
 Keine Geheimnisse in den Chat oder GitHub kopieren. Falls GHCR privat ist:
 
 ```bash
@@ -62,12 +66,12 @@ Dann den ersten Abgleich und Start ausführen:
 ```bash
 python3 /opt/docker/enova/control/deploy.py update
 python3 /opt/docker/enova/control/deploy.py status
-curl -fsS http://127.0.0.1:8086/healthz
-curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8086/
+curl -fsS http://127.0.0.1:8087/healthz
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8087/
 ```
 
-Erwartet: nachgewiesene Image-/Quellrevision, Health `ready=true`, ohne Anmeldung
-`401`. Der Dienst baut nichts auf Picard. Er lädt nur das veröffentlichte Image
+Erwartet: nachgewiesene Image-/Quellrevision, Health `ready=true`, Oberfläche
+ohne Anmeldung mit HTTP `200`. Der Dienst baut nichts auf Picard. Er lädt nur das veröffentlichte Image
 und startet ausschließlich `web` mit der geschützten Compose-Konfiguration.
 
 ## 3. Automatischen GitHub-/Imageabgleich aktivieren
@@ -118,8 +122,9 @@ nicht geändert. Nur wenn noch keine eNoVa-Datei existiert:
 
 Bei vorhandener Datei zuerst lesen, privat sichern und abgleichen; kein pauschales
 Überschreiben. Die Vorlage verwendet `websecure`, `secHeaders` und `ziebartCA`
-sowie `http://127.0.0.1:8086`. Bei aktivem File-Provider-Watching übernimmt Traefik
-die Datei ohne Gesamtrestart. Danach Zertifikat, Anmeldung, Upload, sichtbare
+sowie ein Loopback-Backend. Die Vorlagen-Backendadresse vor Installation auf
+`http://127.0.0.1:8087` anpassen, passend zur lokalen `.env`. Bei aktivem File-Provider-Watching übernimmt Traefik
+die Datei ohne Gesamtrestart. Danach Zertifikat, direkten Zugriff, Upload, sichtbare
 iframe-Vorschau und Export im Browser prüfen. Details und Proxy-Rücknahme:
 [Traefik-Anleitung](../traefik/README.md). Globale Schutzheader nicht pauschal
 entfernen, wenn die Vorschau durch eine zusätzliche CSP blockiert wird.
@@ -199,3 +204,19 @@ Zum Stilllegen nur diese Timer/Compose-Projekte stoppen. `workspace`, Zugangsdat
 und persönliche Browserkontakte erhalten. Keine globalen Prunes, Resets oder
 `down --volumes`. Installation, Image-ID, Version, tatsächliche Browserabnahme
 und gegebenenfalls Rücknahme in `docs/operations/PICARD-STAND.md` nachtragen.
+
+## Bestehende Passwortinstallation aktualisieren
+
+Ab 0.1.1 sind Oberfläche und API ohne Passwort erreichbar. Nur das Image über
+`python3 /opt/docker/enova/control/deploy.py update` aktualisieren; vorhandene
+`.env` und Basis-Compose zunächst erhalten. Die installierte alte Compose-Datei
+kann die Passwortvariable noch als Interpolationswert verlangen, während die neue
+Anwendung sie vollständig ignoriert. Ungeprüftes Entfernen würde den Aufruf
+blockieren oder die Driftprüfung auslösen. Später obsolet gewordene Konfiguration
+separat abgeglichen entfernen. Kein erneuter Lauf von `prepare.sh` und kein
+Zurücksetzen des Entwicklungscheckouts.
+
+Die Hostausgabe am 02.12.2026 zeigte außerdem `/opt/docker` mit `775 root:root`.
+Die installierte Schutzprüfung verlangt dort fehlende Gruppen-/Fremdschreibrechte.
+Als gezielte Korrektur wurde `chmod g-w /opt/docker` beschrieben, ohne Rekursion;
+die tatsächliche Ausführung und der Erststart sind noch nicht bestätigt.
