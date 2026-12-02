@@ -1,165 +1,139 @@
 # Betriebsstand eNoVa-Webeditor
 
-Stand: 02.12.2026. **Version 0.1.1 ohne Authentifizierung in Prüfung.
-Die nachfolgend genannten Buildnachweise beziehen sich noch auf 0.1.0.
-Hosteinrichtung vom Benutzer angelegt; laufender Webcontainer nicht nachgewiesen.**
+Stand: 02.12.2026. **Webversion 0.1.1 ohne Authentifizierung geprüft und als
+Containerimage veröffentlicht. Die auf Picard laufende eNoVa-Version ist noch
+nicht nachgewiesen. Die Zieladresse zeigt derzeit Zigbee2MQTT.**
 
 ## Quellen und veröffentlichtes Image
 
-- Ausgangspunkt des Forks: `1c4b52d6b6bf71359372687e356af608fb4b4a35` aus
-  `it-at-m/eNoVa-Editor`.
-- Geprüfter Webquellstand:
-  `9530f38066c839f48d42032e633da059ebc9ede4`.
-- Geprüfte Installation/Hostintegration:
-  `64707bf69d76902c810999e013bd081c69116791`.
-- Veröffentlichtes Image:
-  `ghcr.io/biboxxx/enova-webeditor:9530f38066c839f48d42032e633da059ebc9ede4`.
-- Registry-Digest:
-  `sha256:9696f50d720458da73e36d5464e9f254492f8ac1f421db5cedf34a901cb7348f`.
-- `latest` zeigt zum Prüfzeitpunkt auf denselben Digest. Es ist kein fester
-  Produktivversionsnachweis für spätere Installationen.
-- [Erfolgreiche Webpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46674888731).
-- [Erfolgreiche Infrastrukturpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46675654151).
+- Web-/Integrationsquellcommit: `1a4cb4bf200c7e585721f239c51f215b48dcc628`.
+- Image: `ghcr.io/biboxxx/enova-webeditor:1a4cb4bf200c7e585721f239c51f215b48dcc628`.
+- Registry-Digest: `sha256:a0fa7820ce84d05a22ec0a143ba34ae3379473324d51714bf15a72523da2932d`.
+- Commit-Tag und `latest` wurden mit demselben Digest veröffentlicht.
+  `latest` ist für spätere Installationen kein unveränderlicher Versionsnachweis.
+- [Erfolgreiche Webpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46841054636).
+- [Erfolgreiche Infrastrukturpipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46841054887).
+- Ursprüngliche Forkbasis: `1c4b52d6b6bf71359372687e356af608fb4b4a35` aus
+  `it-at-m/eNoVa-Editor`. Java-Quellen, Vorlagen und Fachregeln bleiben erhalten.
 
-Die Java-Quellen, vorhandenen Vorlagen und Fachregeln wurden erhalten. Die
-Webanwendung verwendet Python, FastAPI und SaxonC-HE, ohne Java im Laufzeitimage.
-Die neuen/geänderten Repositorydateien wurden nach Veröffentlichung vollständig
-zurückgelesen. Anschließende reine Betriebsdokumentation kann auf main weiter
-sein als der feste Image-/Installationscommit.
+Die Python-/FastAPI-Webanwendung verwendet SaxonC-HE und braucht im Laufzeitimage
+kein Java. Das veröffentlichte Image ist für Linux amd64 gebaut und geprüft.
+
+## Aktuelles Verhalten
+
+Die vom Benutzer beauftragte Entfernung der ergänzten HTTP-Basic-Anmeldung ist
+umgesetzt. Oberfläche, statische Dateien und API sind ohne Zugangsdaten erreichbar.
+Es gibt keine Benutzerverwaltung, Accounts oder Passwortkonfiguration.
+`ENOVA_USERNAME` und `ENOVA_PASSWORD` werden von der Anwendung nicht mehr gelesen;
+auch die Health-Prüfung benötigt kein Passwort. Die neue Compose-Vorlage und
+`.env.example` enthalten diese Variablen nicht mehr. Die eNoVa-Traefik-Vorlage
+ergänzt keine Auth-Middleware.
+
+Ablauf: XML importieren, Angaben ergänzen, Antwortvorschau und XML/ZIP exportieren.
+Keine dauerhafte serverseitige Dokumentablage. Temporäre Verarbeitungsdateien
+werden nach dem Vorgang entfernt. Dokumente und Eingaben verbleiben während der
+Bearbeitung im Browser-Tab; Kontaktangaben werden nur auf ausdrückliche Auswahl
+lokal im Browser gespeichert. Request-/XML-Größenlimits, Parserprüfungen,
+CSP/iframe-Isolation und Containerbegrenzungen bleiben erhalten.
+Export bleibt unsigniert; keine beBPo-Versendung oder vollständige XSD-/Fachabnahme.
 
 ## Tatsächlich erfolgte Prüfungen
 
-- **21 Python-/API-Tests bestanden:** Eingangserkennung, verschachtelte Anfrage-
-  codes, lesbare Vorlagen, Reihenfolge und Hinzufügen/Entfernen von Fragen,
-  Empfängerreferenzen für Eigentümer und gesetzliche Vertreter, Flurstückteilung,
-  UTF-8/CRLF, ZIP-Inhalt, Anmeldung, Größenlimits und Abweisung von DOCTYPE/Entities.
-- **Browserablauf mit Chromium bestanden:** Upload einer Upstream-Beispieldatei,
-  Kontaktformular mit synthetischen Testdaten, Aktenzeichen, Entscheidungsauswahl,
-  sichtbare Antwort im isolierten iframe und tatsächlicher XML-Download.
-- Desktop- und Mobilansicht aufgenommen, kein horizontaler Überlauf bei 390 px
-  Breite. Die Desktopvorschau wurde zusätzlich visuell angesehen. Screenshots
-  liegen als Artefakt `enova-browser-previews` im erfolgreichen Web-Prüflauf.
-- JavaScript-Syntax und Compose-Konfiguration geprüft.
-- **Gebauter Linux-amd64-Container geprüft:** Start als unprivilegierter Benutzer
-  mit schreibgeschütztem Rootdateisystem und begrenztem temporärem Speicher;
-  Health erreichbar, Zugriff ohne Anmeldung verweigert, XML-Antwort mit Anmeldung
-  tatsächlich erzeugt. Keine Signaturdatei oder Verweise darauf vorgetäuscht.
-- Registry-Push von Commit-Tag und `latest` erfolgreich; Digest aus der
-  tatsächlichen Pushantwort übernommen.
-- **14 Infrastrukturtests bestanden**, zusätzlich Entwicklungscontainer gebaut
-  und dessen Datei-/Netzwerkgrenzen in GitHub CI geprüft. Lokal waren davon elf
-  Tests ausführbar; die drei SDK-Tests wurden erst in CI ausgeführt.
-- **Sechs echte Docker-Deploymenttests bestanden:** Erststart, unveränderter
-  Stand, Upgrade und manuelle Rücknahme; private Sicherung mit erhaltenem
-  Passwort; automatische Rücknahme nach Healthfehler und Wiederholungssperre;
-  Verweigerung bei manueller Konfigurationsdrift, Quellrücksprung, fehlendem
-  Quelllabel, Symlink oder fremden Schreibrechten. Tests verwenden synthetische
-  Images und isolierte CI-Compose-Projekte, keinen produktiven Host.
+- **23 XML-/API-Tests bestanden:** Fachregressionen, Vorschau, XML-/ZIP-Export,
+  Flurstückteilung, Größenlimits, DOCTYPE-/Entity-Abweisung und Schutz persönlicher
+  Eingaben in Fehlermeldungen. Zugriff auf Oberfläche, statische Dateien, Katalog
+  und Health ohne Credentials getestet: ohne Passwortvariable, mit leerem Wert
+  und mit alten gesetzten Benutzer-/Passwortwerten.
+- **Chromium-Browserablauf ohne Zugangsdaten bestanden:** Upload einer synthetischen
+  Upstream-Beispieldatei, Formular, Entscheidungen, iframe-Vorschau und tatsächlicher
+  XML-Download. Version 0.1.1 geprüft, Screenshots für Desktop und 390-px-Mobilansicht,
+  kein horizontaler Überlauf. Keine neue visuelle Designabnahme behauptet.
+- JavaScript-Syntax und Compose-Konfiguration ohne Passwortvariable geprüft.
+- **Gebauter Container ohne Passwort gestartet und geprüft:** unprivilegierter
+  Benutzer, schreibgeschütztes Rootdateisystem, begrenztes tmpfs, Health, Oberfläche
+  und Katalog erreichbar; unsignierte XML-Antwort ohne Authorization-Header erzeugt.
+- **14 Infrastrukturtests und sechs echte Docker-Deploymenttests bestanden**,
+  zusätzlich Entwicklungscontainer gebaut und Datei-/Netzwerkgrenzen geprüft.
+  Deploymenttests decken Erststart, unveränderten Stand, Upgrade, Rücknahme,
+  Healthfehler, Wiederholungssperre, Drift, Quellrücksprung und fremde Images ab.
+  Diese Tests verwenden isolierte CI-Projekte und synthetische Daten.
+- Commit-Tag und `latest` erfolgreich nach GHCR übertragen, Digest aus beiden
+  tatsächlichen Pushantworten übernommen. Geänderte Quellen vollständig zurückgelesen.
 
-Keine Installation auf Picard, keine echte Benutzernachricht, keine beBPo-
-Versendung, elektronische Signatur oder XSD-/Fachabnahme durchgeführt. Keine
-produktiven Container, persönlichen Konfigurationen oder bestehenden Tunnel
-verändert. Containerimage derzeit nur für Linux amd64 gebaut und getestet.
+Keine echten Justizdokumente, persönliche Konfigurationen oder Livebackups
+veröffentlicht. Keine Hostkonfiguration, produktiven Container oder bestehenden
+Tunnel aus dem Chat verändert. CI-Tests belegen keine Installation auf Picard.
 
-## Zieladresse und Reverseproxy
+## Tatsächlicher Host- und Proxybefund
 
-Gewünschte produktive Adresse: **https://enova.io.home.arpa/**.
-DNS, Zertifikat und Proxyroute sind noch nicht als eingerichtet bestätigt.
-Eine DNS-Abfrage aus der Entwicklungsumgebung konnte den Namen am 01.12.2026
-nicht auflösen; das belegt nicht den Resolverstand auf Picard oder anderen Clients.
+Der Benutzer hat die vorbereiteten Ordner unter `/opt/docker/enova` einschließlich
+`control/deploy.py` nachgewiesen. Seine Ausgabe zeigte:
+- `/opt/docker`: `775 root:root`; der Updater verweigert dort Gruppenschreibrechte.
+- `enova` und `control`: `755 root:root`, `app`: `700 root:root`.
+- Host-Loopbackport 8086 ist von Zigbee2MQTT belegt, nicht von eNoVa.
 
-Der Benutzer hat die bestehende Traefik-Datei
-`/opt/docker/traefik/data_config/dynamic/iobroker.yml` bereitgestellt. Sie verwendet
-`websecure`, `secHeaders`, den TLS-Resolver `ziebartCA` und ein Loopback-Backend.
-Die entsprechende neue eNoVa-Vorlage liegt unter
-[infra/traefik/enova.yml](../../infra/traefik/enova.yml) und routet den Hostnamen an
-`http://127.0.0.1:8086`. Die Anwendung bleibt auf Host-Loopback gebunden.
+Als gezielte Korrektur wurden `chmod g-w /opt/docker` ohne Rekursion sowie
+ein vorher auf Verfügbarkeit zu prüfender Alternativport 8087 beschrieben.
+Ausführung, eNoVa-Erststart und Timeraktivierung sind noch nicht bestätigt.
 
-[Installation, Prüfung und Rücknahme](../../infra/traefik/README.md) sind
-vorbereitet. Die YAML-Datei wurde mit einem YAML-Parser strukturell geprüft;
-keine Traefik-Laufzeitprüfung oder Liveinstallation erfolgt. Die vollständige
-Middlewarekonfiguration `secHeaders` wurde noch nicht gelesen. DNS-Zuordnung,
-Zertifikatsausstellung, Headerverträglichkeit der Dokumentvorschau und tatsächlich
-aktivierte Route bleiben live zu prüfen. Die bestehende ioBroker-Datei und das
-interne CA-System wurden nicht verändert.
+**Browserprüfung am 02.12.2026:** Die Adresse
+`https://enova.io.home.arpa/` ist erreichbar und zeigt die Zigbee2MQTT-Oberfläche.
+DNS-/HTTPS-Erreichbarkeit dieses Clients ist damit beobachtet; eine eNoVa-
+Browserabnahme oder CA-/TLS-Konfigurationsprüfung ist das nicht.
+Die konkrete installierte Traefik-Datei wurde nicht gelesen. Das gewünschte
+eNoVa-Backend ist bei lokaler Portwahl 8087 `http://127.0.0.1:8087`; `.env`
+und ausschließlich die eNoVa-Route müssen übereinstimmen.
+Bestehende Zigbee2MQTT-/ioBroker-Routen erhalten.
 
-## Erster Start auf Picard
+Die bekannte Traefik-Vorlage verwendet `websecure`, `secHeaders` und
+`ziebartCA`. Ihr generischer Backendport ist weiterhin 8086 und muss für Picard
+auf den ausgewählten freien eNoVa-Port angepasst werden. Die vollständige
+`secHeaders`-Konfiguration und deren Verträglichkeit mit der Vorschau sind
+noch nicht geprüft.
 
-Vorgesehenes Ziel `/opt/docker/enova` mit getrennten Bereichen
-`workspace`, `control`, `secrets`, `jobs`, `app`, `github.git` und `state`. Das Vorbereitungsskript
-überschreibt kein vorhandenes Ziel. Anleitung:
-[infra/picard/README.md](../../infra/picard/README.md).
+## Übernahme, Konfiguration und Rücknahme
 
-Das Compose **der Webanwendung liegt im Repositoryroot**; bei dieser Vorbereitung
-wird es zusätzlich root-eigen nach `/opt/docker/enova/app/compose.yaml`
-kopiert. Das Compose in `control` startet nur den optionalen Entwicklungszugang.
-Die Webanwendung benötigt keinen laufenden MCP-Tunnel.
+Die root-eigene App-Compose liegt unter `/opt/docker/enova/app/compose.yaml`.
+`control/deploy.py update` synchronisiert `github.git`, lädt ein passendes
+veröffentlichtes Image und fixiert die tatsächliche Image-ID in einer verwalteten
+Override-Datei. Ein aktivierter Fünf-Minuten-Timer kann diesen Stand übernehmen.
+Eine tatsächliche Übernahme wurde aus dem Chat nicht nachgewiesen.
 
-Vor dem Start `app/.env` ausschließlich lokal bearbeiten: eigenes
-`ENOVA_PASSWORD`, gewünschter Benutzer, `ENOVA_IMAGE_TAG=latest` für den
-automatischen Abgleich. Der neue root-eigene `control/deploy.py update`
-synchronisiert den Bare-Spiegel `github.git`, lädt das erfolgreiche Image und
-fixiert dessen tatsächliche Image-ID in einer geschützten Compose-Override-Datei.
-Der Entwicklungscheckout wird nicht überschrieben. Nach erfolgreichem Erststart
-kann `control/enable-updates.sh` den Fünf-Minuten-Timer installieren und aktivieren.
-Standardbindung bleibt Host-Loopback auf Port 8086. Private GHCR-Sichtbarkeit kann
-eine Registryanmeldung mit Leserechten erfordern.
+Der Imageabgleich ersetzt weder die installierte Basis-Compose noch `.env`.
+Alte Passwortwerte zunächst erhalten: Die installierte alte Compose-Datei kann
+sie noch zur Interpolation verlangen, obwohl Version 0.1.1 sie vollständig
+ignoriert. Sie stehen außerdem für die Rücknahme auf die bisherige Passwort-
+version bereit. Obsolete Konfiguration später gezielt mit Sicherung und
+Driftabgleich entfernen; keine Statusdateien blind neu schreiben und kein
+erneutes `prepare.sh` auf einem bestehenden Ziel ausführen.
 
-Der Hostabgleich wurde in der oben verlinkten Infrastrukturpipeline mit echten,
-isolierten Docker-Testcontainern geprüft. Er ist noch nicht auf Picard installiert
-oder live geprüft. Ein CI-Rollbacktest ist kein Nachweis einer Rücknahme auf Picard.
-Der aktivierte Timer synchronisiert den Bare-Spiegel und übernimmt das geprüfte
-Image, ersetzt aber keine installierten Steuerdateien aus GitHub.
+Vor Änderungen entstehen private Konfigurations-/Containerbackups und lokale
+Tags der tatsächlichen Images. Der letzte gesunde Vorgänger kann bei Healthfehlern
+reaktiviert und geprüft werden, solange keine Drift vorliegt. Diese CI-geprüfte
+Rücknahmebasis entsteht auf Picard erst bei erfolgter Installation und Updates.
+Der tatsächlich vorhandene produktive Vorgänger ist bislang unbekannt.
 
-## Automatische Upstream-Übernahme
+Die zuvor veröffentlichte Version 0.1.0 stammt aus
+`9530f38066c839f48d42032e633da059ebc9ede4` mit Digest
+`sha256:9696f50d720458da73e36d5464e9f254492f8ac1f421db5cedf34a901cb7348f`.
+Ihre heutige lokale Verfügbarkeit ist vor einer Rücknahme zu prüfen; sie
+verwendet wieder HTTP Basic Auth. Ein Image-Rollback verändert keine bereits
+heruntergeladenen Dokumente oder lokalen Browserkontakte.
 
-Der Workflow `Sync compatible upstream changes` ist täglich und manuell
-auslösbar eingerichtet. Er prüft Upstream in einem Kandidatenbranch und
-übernimmt nur ohne Konflikte und nach erfolgreichen Python-/Java-/Containertests.
-Anschließend wird die vollständige Webpipeline ausdrücklich gestartet. Kein
-Force-Push. Auf Picard ist bislang kein automatischer Imageabgleich aktiviert;
-der jetzt vorbereitete gesonderte Timer würde diesen nach lokaler Aktivierung übernehmen.
+## Offene Punkte
 
-Ein zukünftiger Zeitplanlauf und eine tatsächliche neue Upstream-Übernahme wurden
-noch nicht beobachtet. Neue ausschließlich in Java implementierte Funktionen
-werden nicht automatisch in Python übersetzt. Gemeinsame Vorlagen, Codelisten
-und Transformationsregeln werden aus den übernommenen Quellen verwendet;
-weitergehende Funktionsänderungen benötigen eine gezielte Portierung.
+- Rechtekorrektur, freier Port und eNoVa-Start auf Picard bestätigen.
+- Installierten Quellcommit/Image-Digest und Timerstatus zurücklesen.
+- eNoVa-Proxyroute gezielt auf den gewählten Port korrigieren, anschließend
+  Version 0.1.1, direkten Zugriff, Upload, Vorschau und Export live prüfen.
+- Fachliche/XSD-Abnahme der tatsächlich verwendeten Nachrichten.
+- Bei Bedarf eigener eNoVa-MCP-Tunnel, Git-Zugang, Datenträgerquote und ein
+  tatsächlicher Cloud-Aufgabentest bei ausgeschalteter Desktop-App.
 
-## Rücknahmebasis und offene Abnahme
+Der tägliche kompatible Upstream-Sync und die Webpipeline bleiben eingerichtet.
+Ein zukünftiger Zeitplanlauf/neuer Upstream-Merge ist nicht allein durch den
+Build nachgewiesen. Ausschließlich in Java ergänzte Funktionen benötigen
+weiterhin eine gezielte Portierung nach Python.
 
-Noch kein produktiver Vorgängerstand auf Picard. Die neue Integration hält bei
-späteren Wechseln private Konfigurations-/Containerbackups und lokale Tags der
-tatsächlichen Images für die Rücknahme vor; diese Basis entsteht erst bei
-erfolgter Installation und Updates auf Picard. Der ursprüngliche Forkcommit
-bleibt in Git erhalten; es wird kein vorhandenes altes Webimage behauptet.
-Eine Erstinstallation kann durch Stoppen ausschließlich des neuen Compose-
-Projekts zurückgenommen werden. Arbeitsordner, Zugangsdaten und Kontaktdaten im
-Browser erhalten. Vor späteren Updates tatsächlichen installierten Digest und
-betroffene Konfigurationen privat sichern und den alten Commit-Tag verfügbar
-halten. Bereits heruntergeladene Dokumente werden durch Code-Rücknahme nicht
-verändert.
-
-Offen sind Erstinstallation/Registrypull auf Picard, Zielarchitektur,
-DNS-/TLS-/Proxy-Anbindung der festgelegten HTTPS-Adresse, Liveprüfung von Upload/Vorschau/Export, fachliche Abnahme sowie
-gegebenenfalls eigener MCP-Tunnel, Git-Identität, Datenträgerquote und der
-Cloud-Aufgabentest bei ausgeschalteter Desktop-App.
-
-
-## Beauftragte Umstellung ohne Anmeldung
-
-Der Benutzer hat am 02.12.2026 die Entfernung der ergänzten HTTP-Basic-Anmeldung
-ausdrücklich beauftragt. Version 0.1.1 entfernt sie aus Oberfläche, API, Compose,
-Beispielkonfiguration und Testaufbau. Kein dauerhafter Dokumentbestand, keine
-Accounts oder zusätzliche Authentifizierung. Temporäre Verarbeitung, optionale
-Browserkontakte und Import-/Exportablauf bleiben erhalten. Der neue CI-Nachweis
-und Image-Digest werden nach erfolgreichem Build aktualisiert.
-
-Die Hostausgabe belegt `/opt/docker/enova/control/deploy.py` und die vorbereiteten
-Unterordner. Der Updater brach wegen `775 root:root` an `/opt/docker` ab; Port 8086
-wird von Zigbee2MQTT belegt. Gezielt fehlende Gruppenschreibrechte am Elternordner
-und freier Alternativport 8087 wurden als Korrektur beschrieben. Deren Ausführung,
-Start, Timeraktivierung und Proxy-/Browserabnahme sind noch nicht bestätigt.
-Ein vorhandener Passwortwert in der alten geschützten Compose-Konfiguration
-kann vorerst bestehen bleiben: Das neue Image ignoriert ihn. Ein Imageupdate
-ersetzt keine root-eigenen lokalen Compose-/`.env`-Dateien.
+Anleitungen: [Picard](../../infra/picard/README.md),
+[Traefik](../../infra/traefik/README.md), [Webarchitektur](../../web/ARCHITECTURE.md).
