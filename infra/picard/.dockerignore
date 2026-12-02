@@ -3,3 +3,4 @@
 !jobs.py
 !server.py
 !egress.py
+!ops_client.py

@@ -12,13 +12,14 @@ import tempfile
 import time
 
 from deploy import Deployment, Failure
+from ops_client import request as operations_request
 
 BASE = Path('/opt/docker/enova')
 CONTROL = BASE/'control'
 UNIT = Path('/etc/systemd/system/enova-operations.service')
 # Filled from the previously published, supported development installation.
-LEGACY = {'Dockerfile': '22d4e816d5700f8c90be351dd2e76a5597deaeb1b06910f3fd060d9bebd331e0', 'server.py': 'a65b9a0d7527f3b8262d3fa94130b46406e0673b73673c302d53b296db3d576e', 'deploy.py': 'aa355454b999a37a823a505ab5c475bc5dba95d7b66da566108039a1626d1bcb', 'compose.yaml': 'cb4f9183b147134cc6a7a0f283ac93e7a8face531d28f1a6ebe2ac5fca40d67a'}
-FILES = {'install-operations.py': CONTROL/'install-operations.py', 'Dockerfile': CONTROL/'Dockerfile', 'server.py': CONTROL/'server.py',
+LEGACY = {".dockerignore": '09494cac81d3f20ef4e0ff7391c01d5402ee1fd578dec6224ce2ada2daa6bfe8', 'Dockerfile': '22d4e816d5700f8c90be351dd2e76a5597deaeb1b06910f3fd060d9bebd331e0', 'server.py': 'a65b9a0d7527f3b8262d3fa94130b46406e0673b73673c302d53b296db3d576e', 'deploy.py': 'aa355454b999a37a823a505ab5c475bc5dba95d7b66da566108039a1626d1bcb', 'compose.yaml': 'cb4f9183b147134cc6a7a0f283ac93e7a8face531d28f1a6ebe2ac5fca40d67a'}
+FILES = {".dockerignore": CONTROL/".dockerignore", 'install-operations.py': CONTROL/'install-operations.py', 'Dockerfile': CONTROL/'Dockerfile', 'server.py': CONTROL/'server.py',
          'ops_client.py': CONTROL/'ops_client.py', 'ops_host.py': CONTROL/'ops_host.py',
          'compose.ops.yaml': CONTROL/'compose.override.yaml',
          'enova-operations.service': UNIT}
@@ -100,6 +101,10 @@ def install():
         time.sleep(0.1)
     else:
         raise Failure('Hostdienst nicht bereit. Private Diagnose: '+str(log))
+    run(['systemctl','is-active','--quiet',UNIT.name],log)
+    response=operations_request('config_check',socket_path=str(folder/'control.sock'))
+    if response.get('error') in ('operations_unavailable','invalid_request'):
+        raise Failure('Hostprotokoll nicht bereit; Sicherung: '+str(backup))
     run(compose('up','-d','--wait','--no-deps','workspace'),log)
     run(compose('restart','tunnel'),log)
     print('Installiert aus '+revision+'. MCP-Werkzeuge anschließend neu einlesen/verbinden.')
@@ -112,6 +117,10 @@ def restore(folder):
     if folder.is_symlink() or folder.parent != BASE/'state' or not folder.name.startswith('ops-install-'):
         raise Failure('Ungültiger Sicherungspfad.')
     deploy.trusted(folder)
+    for name in ["deploy.py","compose.yaml"]:
+        deploy.trusted(CONTROL/name)
+        if digest(CONTROL/name) != LEGACY[name]:
+            raise Failure("Steuerdatei verändert; Rücknahme gestoppt: "+name)
     manifest=json.loads((folder/'manifest.json').read_text())
     for path in (BASE/'state/ops-jobs').glob('*.json'):
         if json.loads(path.read_text()).get('status') == 'running':
