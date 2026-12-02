@@ -9,7 +9,7 @@ with sync_playwright() as playwright:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto('http://127.0.0.1:8080/')
-    expect(page.locator('#version')).to_have_text('v0.1.1')
+    expect(page.locator('#version')).to_have_text('v0.1.2')
     page.locator('#file').set_input_files('demo-output/xjustiz_nachricht_beispiel_ersuchenSachentscheidung_mehrfach.xml')
     page.locator('#answer-form').wait_for(state='visible')
     page.locator('#settings').click()
