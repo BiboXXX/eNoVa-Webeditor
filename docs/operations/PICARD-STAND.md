@@ -146,10 +146,29 @@ vorhandene Entwicklungsworkspace steht noch auf 64707bf6 und ist unverändert.
 Produktionszugriff wurde nicht vorgetäuscht: Der bestehende Connector hat keinen
 Zugriff auf App/Control oder den Docker-Socket.
 
-Ein optionaler root-eigener Unix-Socket-Broker mit festen eNoVa-Aktionen und
-Installer wird jetzt ergänzt. Status, gefilterte Ereignisse, Konfigurationscheck,
-Update/Rücknahme und asynchrone Jobkontrolle sind vorgesehen. Die Einrichtung
+Ein root-eigener Unix-Socket-Broker mit festen eNoVa-Aktionen und reversiblem
+Installer ist unter Quellcommit `9b52a761c5ae92d13d7c4fe01dac22a2ec6ca520` vorbereitet und geprüft.
+Status, gefilterte Ereignisse, Konfigurationscheck, Update/Rücknahme und asynchrone
+Jobkontrolle stehen nach gezielter Rootinstallation bereit. Die Einrichtung
 verändert keine App-/Proxy-Konfiguration und setzt keine anderen Projekte frei.
-Vor Rootinstallation steht eine private Sicherung und anschließende Driftprüfung.
-CI-Prüfung und fester Installationscommit werden nach Abschluss dokumentiert.
-Die Installation des Betriebsdienstes auf Picard ist noch nicht erfolgt.
+Die tatsächlichen ersetzten MCP-Dateien werden privat gesichert und vor
+Installation/Rücknahme auf Drift geprüft.
+
+[Erfolgreiche Betriebszugangs-Pipeline](https://github.com/BiboXXX/eNoVa-Webeditor/actions/runs/46852209478):
+25 Infrastruktur-/Protokoll-/Installertests bestanden, zusätzlich sechs echte
+Docker-Update-/Rollbacktests. Der gebaute Entwicklungscontainer hält weiterhin
+seine Datei-/Netzwerkgrenzen ein. Der neue Hostbroker wurde mit einem echten
+Docker-Testcontainer, einem schreibgeschützt eingebundenen Unix-Socket,
+erlaubter Peer-UID 10000 und abgewiesener UID 10001 geprüft. Die Ausgabe enthält
+nur freigegebene Betriebsereignisse, keine Rohlogs, Passwörter oder XML-Inhalte.
+Der Installer wurde mit isolierten Dateifixtures und simulierten systemd-
+Aufrufen auf Sicherung, Rücknahme, Drift und Erhalt von App/Workspace geprüft;
+eine reale systemd-Installation wurde in CI nicht behauptet.
+
+MCP-Version 0.2.0, Webversion weiterhin 0.1.1. Die bestehende root-eigene App-
+Compose wird nicht ersetzt und kann weiterhin die alte Passwortvariable
+verlangen; der neue Konfigurationscheck meldet dafür eine sichere Fehlerkategorie.
+Die Installation des Betriebsdienstes auf Picard und eine tatsächliche
+Produktionsdiagnose sind noch nicht erfolgt. Dafür ist einmalig der geprüfte
+Installer als root aus einem separaten festen Git-Checkout auszuführen.
+Anleitung und Rücknahme: [Betriebszugang](../../infra/picard/README.md#begrenzten-betriebszugang-nachrüsten).
