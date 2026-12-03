@@ -195,11 +195,13 @@
 				<tns:ersuchenSachentscheidung listVersionID="1.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:enova.ersuchensachentscheidung -->
 					<code>011</code>
 				</tns:ersuchenSachentscheidung>
+				<tns:hinweise_sonstige>Dies ist mir besonders wichtig!</tns:hinweise_sonstige>
 			</tns:ersuchenSachentscheidung>
 			<tns:ersuchenSachentscheidung><!--Das Format gibt hier tatsächlich vor, dass das Tag des Kind-Element identisch mit dem Eltern-Element ist-->
 				<tns:ersuchenSachentscheidung listVersionID="1.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:enova.ersuchensachentscheidung -->
 					<code>012</code>
 				</tns:ersuchenSachentscheidung>
+				<tns:hinweise_sonstige>Hinweis zu Frage 2</tns:hinweise_sonstige>
 			</tns:ersuchenSachentscheidung>
 			<tns:ersuchenSachentscheidung><!--Das Format gibt hier tatsächlich vor, dass das Tag des Kind-Element identisch mit dem Eltern-Element ist-->
 				<tns:ersuchenSachentscheidung listVersionID="1.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:enova.ersuchensachentscheidung -->
