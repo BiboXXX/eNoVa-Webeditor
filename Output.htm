@@ -554,27 +554,33 @@
 	</div>
 
     {{/each}}
-
-    {{#each xpath://tns:fachdaten/tns:artDesRechtsgeschaefts}}
-	    <h3>Art des Rechtsgeschäfts:</h3>
-	    <div>
-		   <span id="art">
-			    {{#each xpath:tns:art}}
+	
+	<!-- fachdaten gibt es genau einmal -->
+	<!-- artDesRechtsgeschaefts gibt 0 bis ein mal -->
+	<!-- Art und Freitext gibt es ebenfalls nur 0-1 mal -->
+	{{#each xpath://tns:fachdaten/tns:artDesRechtsgeschaefts}}
+		<h3>Art des Rechtsgeschäfts:</h3>
+			{{#each xpath:tns:art[code!='005']}}
+				<span id="art">
 				    {{codelist:artdesrechtsgeschaefts xpath:code}}
-			    {{/each}}
-		   </span>
-		    <span>{{xpath:tns:freitext}}</span>	
-	    </div>
-    {{/each}} 
-    <script>
-      const art = document.getElementById('art');
-      if (art && art.textContent.trim().toLowerCase() === 'freitext') art.style.display = 'none';
-    </script>
-
-    <h3 id="eigentuemer" style="display: none;">
-      {{codelist:rollenbezeichnung xpath:'057'}}:
-      <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
-    </h3>
+				</span>
+			{{/each}}
+		   
+		   	{{#each xpath:tns:art[code='005']}}
+				<span id="art">
+				    {{xpath://tns:fachdaten/tns:artDesRechtsgeschaefts/tns:freitext}}
+				</span>
+		   {{/each}}
+	{{/each}} 
+	
+	{{#each xpath:(//tns:beteiligung[
+    tns:rolle/tns:rollenbezeichnung/code='057'
+    ])[1]}}
+		<h3 id="eigentuemer">
+		  {{codelist:rollenbezeichnung xpath:'057'}}:
+		  <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
+		</h3>
+	{{/each}} 
 
     {{#each xpath://tns:beteiligung[
     tns:rolle/tns:rollenbezeichnung/code='057'
@@ -604,16 +610,17 @@
       {{/each}}
     </div>
 
-    <script>
-      document.getElementById('eigentuemer').style.display = 'block';
-    </script>
-
     {{/each}}
-
-    <h3 id="veraeusserer" style="display: none;">
-      {{codelist:rollenbezeichnung xpath:'168'}}:
-      <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
-    </h3>
+	
+	
+	{{#each xpath:(//tns:beteiligung[
+    tns:rolle/tns:rollenbezeichnung/code='168'
+    ])[1]}}
+		<h3 id="veraeusserer">
+		  {{codelist:rollenbezeichnung xpath:'168'}}:
+		  <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
+		</h3>
+	{{/each}} 
 
     {{#each xpath://tns:beteiligung[
     tns:rolle/tns:rollenbezeichnung/code='168'
@@ -647,16 +654,17 @@
       )}}</span>
     </div>
 
-    <script>
-      document.getElementById('veraeusserer').style.display = 'block';
-    </script>
-
     {{/each}}
-
-    <h3 id="erwerber" style="display: none;">
-      {{codelist:rollenbezeichnung xpath:'072'}}:
-      <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
-    </h3>
+	
+	
+	{{#each xpath:(//tns:beteiligung[
+    tns:rolle/tns:rollenbezeichnung/code='072'
+    ])[1]}}
+		<h3 id="erwerber">
+		  {{codelist:rollenbezeichnung xpath:'072'}}:
+		  <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
+		</h3>
+	{{/each}} 
 
     {{#each xpath://tns:beteiligung[
     tns:rolle/tns:rollenbezeichnung/code='072'
@@ -690,16 +698,17 @@
       )}}</span>
     </div>
 
-	<script>
-      document.getElementById('erwerber').style.display = 'block';
-    </script>
-
     {{/each}}
-
-    <h3 id="vertreter" style="display: none;">
-      {{codelist:rollenbezeichnung xpath:'088'}}:
-      <span class="mehrere-personen">(Dies können auch mehrere Personen sein.) </span>
-    </h3>
+	
+	
+	{{#each xpath:(//tns:beteiligung[
+    tns:rolle/tns:rollenbezeichnung/code='088'
+    ])[1]}}
+		<h3 id="vertreter">
+		  {{codelist:rollenbezeichnung xpath:'088'}}:
+		  <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
+		</h3>
+	{{/each}} 
 
     {{#each xpath://tns:beteiligung[
     tns:rolle/tns:rollenbezeichnung/code='088'
@@ -728,10 +737,6 @@
         <br><span class="geburt">Geboren am {{xpath:normalize-space(.)}}</span>
       {{/each}}
     </div>
-
-    <script>
-      document.getElementById('vertreter').style.display = 'block';
-    </script>
 
     {{/each}}
 

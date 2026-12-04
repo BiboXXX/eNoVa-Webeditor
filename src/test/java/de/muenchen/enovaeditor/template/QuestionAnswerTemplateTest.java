@@ -46,7 +46,7 @@ class QuestionAnswerTemplateTest {
         assertTrue(html.contains("LH München"));
         assertTrue(html.contains("Veräußerer (Veräußerin)"));
         assertTrue(html.contains("Erwerber(in)"));
-        assertEquals(4, count(html, "(Dies können auch mehrere Personen sein.)"));
+        assertEquals(2, count(html, "(Dies können auch mehrere Personen sein.)"));
     }
 
     @Test
@@ -77,7 +77,7 @@ class QuestionAnswerTemplateTest {
         assertFalse(html.contains("030 - 1231239321"));
         assertTrue(html.contains("Veräußerer (Veräußerin)"));
         assertTrue(html.contains("Erwerber(in)"));
-        assertEquals(4, count(html, "(Dies können auch mehrere Personen sein.)"));
+        assertEquals(2, count(html, "(Dies können auch mehrere Personen sein.)"));
     }
 
     @Test

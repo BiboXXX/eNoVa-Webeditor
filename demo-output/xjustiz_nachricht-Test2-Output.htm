@@ -342,7 +342,7 @@
       München,
 
       <!-- Erstellungsdatum der Nachricht im Format TT.MM.JJJJ -->
-      27.11.2026
+      01.12.2026
     </div>
 
     
@@ -548,25 +548,70 @@
 		<div>
 			
 		</div>
-		<div></div>
-		<div></div>
+		
+		<div>
+			
+		</div>
+		
+		<div>
+			
+		</div>
+	  
+		</div>
+	  
+  
+		<div class="grundstueck-adresse">
+	  
+		  <div>	  
+			
+			
+					
+		  </div>
+
+		  <div>
+			
+			
+				
+		  </div>  
+		  
+		  <div>
+			
+			 
+		  </div>  
 		</div>
 
-		<div class="grundstueck-adresse">
-		  <div></div>
-		  <div></div>
-		  <div></div>
-		</div>
 	</div>
 
-    <div class="grundstueck-block">
-      <div></div>
-      <div></div>
-      <div></div>
+    
 
-		<div class="andere_buchungsstelle">
-		<div></div>
+    <div class="grundstueck-block">
+
+      <div>
+		
+        
+      </div>
+
+      <div>
+		
+        
+      </div>
+
+      <div>
+		
+        
+      </div>
+
+      
+
+	  
+		<div class="andere_buchungsstelle">	
+	  
 		<div>
+			
+		</div>
+		
+		<div>
+			
 				<span class="label">Nutzungsrecht</span>
 			
 		</div>
@@ -955,27 +1000,27 @@
 	</div>
 
     
-
-    
-	    <h3>Art des Rechtsgeschäfts:</h3>
-	    <div>
-		   <span id="art">
-			    
-				    Freitext
-			    
-		   </span>
-		    <span>Teilungserklärung / Teilungsvertrag nach WEG</span>	
-	    </div>
-     
-    <script>
-      const art = document.getElementById('art');
-      if (art && art.textContent.trim().toLowerCase() === 'freitext') art.style.display = 'none';
-    </script>
-
-    <h3 id="eigentuemer" style="display: none;">
-      Eigentümer(in):
-      <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
-    </h3>
+	
+	<!-- fachdaten gibt es genau einmal -->
+	<!-- artDesRechtsgeschaefts gibt 0 bis ein mal -->
+	<!-- Art und Freitext gibt es ebenfalls nur 0-1 mal -->
+	
+		<h3>Art des Rechtsgeschäfts:</h3>
+			
+		   
+		   	
+				<span id="art">
+				    Teilungserklärung / Teilungsvertrag nach WEG
+				</span>
+		   
+	 
+	
+	
+		<h3 id="eigentuemer">
+		  Eigentümer(in):
+		  <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
+		</h3>
+	 
 
     
 
@@ -1001,30 +1046,25 @@
       
     </div>
 
-    <script>
-      document.getElementById('eigentuemer').style.display = 'block';
-    </script>
+    
+	
+	
+	 
 
     
-
-    <h3 id="veraeusserer" style="display: none;">
-      Veräußerer (Veräußerin):
-      <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
-    </h3>
+	
+	
+	 
 
     
-
-    <h3 id="erwerber" style="display: none;">
-      Erwerber(in):
-      <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
-    </h3>
-
-    
-
-    <h3 id="vertreter" style="display: none;">
-      Gesetzliche(r) Vertreter(in):
-      <span class="mehrere-personen">(Dies können auch mehrere Personen sein.) </span>
-    </h3>
+	
+	
+	
+		<h3 id="vertreter">
+		  Gesetzliche(r) Vertreter(in):
+		  <span class="mehrere-personen">(Dies können auch mehrere Personen sein.)</span>
+		</h3>
+	 
 
     
 
@@ -1050,10 +1090,6 @@
       
     </div>
 
-    <script>
-      document.getElementById('vertreter').style.display = 'block';
-    </script>
-
     
 
     <p class="gruss">
@@ -1078,7 +1114,7 @@
 
     <!-- Instanzbehörde -->
     <div class="behoerde">
-      LH München
+      Behördenname in sender-config.xml eintragen
     </div>
     </div>
   </body>
